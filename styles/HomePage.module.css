@@ -39,38 +39,10 @@
   color: var(--text-secondary);
 }
 
-.heroMetrics {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-
-.mChip {
-  font-family: var(--font-hand);
-  font-size: 0.85rem;
-  padding: 4px 11px;
-  background: #ffffff;
-  border: 1.3px solid var(--border-bright);
-  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
-  box-shadow: 2px 2px 0 rgba(36, 40, 52, 0.05);
-  color: var(--text-primary);
-}
-
-.mChip b {
-  font-weight: 700;
-}
-
-.chipMint {
-  background: linear-gradient(180deg, #ffffff 55%, var(--accent-mint-hl) 55%);
-}
-
-.chipLav {
-  background: linear-gradient(180deg, #ffffff 55%, var(--accent-lavender-hl) 55%);
-}
-
-.chipAmb {
-  background: linear-gradient(180deg, #ffffff 55%, var(--accent-amber-hl) 55%);
+.heroCaption {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
 }
 
 /* ============================================================
@@ -98,8 +70,8 @@
    CHAPTER BLOCKS
    ============================================================ */
 .block {
-  margin-top: 52px;
-  padding-top: 32px;
+  margin-top: 60px;
+  padding-top: 34px;
   border-top: 1.4px dashed var(--border-subtle);
   scroll-margin-top: 72px;
 }
@@ -159,51 +131,8 @@
 .toneCobalt { color: var(--accent-secondary); }
 
 /* ============================================================
-   SHIPPED NUMBERS + KPI LEDGER
+   SHIPPED KPI LEDGER
    ============================================================ */
-.numbersGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.numSlip {
-  background: #ffffff;
-  border: 1.35px solid var(--border-bright);
-  border-radius: 4px 10px 4px 8px;
-  padding: 18px 18px 16px;
-  box-shadow: 3px 4px 0 rgba(36, 40, 52, 0.045);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.numSlip:hover {
-  transform: translateY(-2px);
-  box-shadow: 4px 5px 0 var(--accent-lavender-hl);
-}
-
-.numBig {
-  font-family: var(--font-hand);
-  font-size: 1.95rem;
-  font-weight: 700;
-  line-height: 1.05;
-  margin-bottom: 6px;
-}
-
-.numTitle {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.numNote {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
 .kpiLedger {
   display: flex;
   flex-direction: column;
@@ -504,10 +433,6 @@
    RESPONSIVE (iPad, iPhone, Galaxy)
    ============================================================ */
 @media (max-width: 1024px) {
-  .numbersGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .kpiRow,
   .ledgerRow {
     grid-template-columns: 1fr;
@@ -523,10 +448,6 @@
 @media (max-width: 640px) {
   .page {
     padding: 14px 14px 48px;
-  }
-
-  .numbersGrid {
-    grid-template-columns: 1fr;
   }
 
   .articleRow {

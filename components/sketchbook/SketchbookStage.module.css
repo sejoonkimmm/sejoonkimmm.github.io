@@ -64,7 +64,6 @@
   border: 1.65px solid var(--border-bright);
   border-radius: 4px 12px 10px 10px;
   box-shadow: 5px 6px 0 rgba(36, 40, 52, 0.055);
-  overflow: hidden;
 }
 
 .padBar {
@@ -75,6 +74,7 @@
   padding: 9px 16px;
   background: #fafbfe;
   border-bottom: 1.4px dashed #d8dfeb;
+  border-radius: 2px 10px 0 0;
   flex-wrap: wrap;
 }
 
@@ -142,6 +142,63 @@
   background: var(--accent-lavender-hl);
   color: #351d88;
   font-weight: 700;
+}
+
+.moreWrap {
+  position: relative;
+}
+
+.moreBtn {
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+}
+
+.moreMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 175px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1.5px solid var(--text-primary);
+  border-radius: 10px;
+  box-shadow: 4px 5px 0 rgba(20, 24, 36, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.menuItem:hover {
+  background: #f4f6fb;
+}
+
+.menuState {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.menuStateOn {
+  color: var(--accent-color);
+  font-weight: 600;
 }
 
 .padStage {
@@ -248,6 +305,7 @@
   padding: 8px 16px;
   background: #fafbfe;
   border-top: 1.4px dashed #d8dfeb;
+  border-radius: 0 0 8px 8px;
   font-family: var(--font-hand);
   font-size: 0.84rem;
   color: var(--text-secondary);

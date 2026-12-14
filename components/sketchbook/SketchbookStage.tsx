@@ -7,11 +7,7 @@ import styles from './SketchbookStage.module.css';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const SPEEDS = [
-  { label: 'Speed: Smooth', pxPerSec: 1200, hopMs: 95 },
-  { label: 'Speed: 휘휘휙', pxPerSec: 2150, hopMs: 52 },
-  { label: 'Speed: Relaxed', pxPerSec: 700, hopMs: 135 },
-] as const;
+const DRAW_SPEED = { pxPerSec: 1350, hopMs: 85 } as const;
 
 const DOODLE_COLORS = ['#141824', '#6b4de6', '#0c825d', '#cf3636'] as const;
 
@@ -34,21 +30,21 @@ interface SketchbookStageProps {
 }
 
 export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookStageProps) {
-  const [speedIdx, setSpeedIdx] = useState(0);
   const [autoFlip, setAutoFlip] = useState(true);
   const [soundOn, setSoundOn] = useState(false);
   const [doodleMode, setDoodleMode] = useState(false);
   const [doodleColor, setDoodleColor] = useState<string>(DOODLE_COLORS[0]);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
-  const [statusText, setStatusText] = useState('3D drafting pen sketching...');
+  const [statusText, setStatusText] = useState('Sketching...');
   const [flipping, setFlipping] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const penHostRef = useRef<HTMLDivElement | null>(null);
   const doodleCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const optionsRef = useRef<HTMLDivElement | null>(null);
 
   const penOverlayRef = useRef<Pen3DOverlay | null>(null);
-  const speedIdxRef = useRef(speedIdx);
   const autoFlipRef = useRef(autoFlip);
   const doodleModeRef = useRef(doodleMode);
   const activeKeyRef = useRef(activeKey);
@@ -78,12 +74,29 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
   const isDrawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => { speedIdxRef.current = speedIdx; }, [speedIdx]);
   useEffect(() => { autoFlipRef.current = autoFlip; }, [autoFlip]);
   useEffect(() => { doodleModeRef.current = doodleMode; }, [doodleMode]);
   useEffect(() => { activeKeyRef.current = activeKey; }, [activeKey]);
   useEffect(() => { onSelectKeyRef.current = onSelectKey; }, [onSelectKey]);
   useEffect(() => { soundOnRef.current = soundOn; }, [soundOn]);
+
+  useEffect(() => {
+    if (!optionsOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (optionsRef.current && !optionsRef.current.contains(e.target as Node)) {
+        setOptionsOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOptionsOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [optionsOpen]);
 
   const setScratch = useCallback((vol: number) => {
     if (!soundOnRef.current || !noiseGainRef.current || !audioCtxRef.current) return;
@@ -131,7 +144,7 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
       phaseRef.current = 'parked';
       setScratch(0);
       setProgressPct(100);
-      setStatusText('Sketch complete · 3D pen resting');
+      setStatusText('Complete');
       scheduleAutoFlip();
       return false;
     },
@@ -241,12 +254,12 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
       if (reducedMotion) {
         phaseRef.current = 'parked';
         setProgressPct(100);
-        setStatusText('Sketch complete');
+        setStatusText('Complete');
         return;
       }
 
       setProgressPct(0);
-      setStatusText('3D drafting pen sketching...');
+      setStatusText('Sketching...');
 
       const firstPath = queue.find((q): q is Extract<QueueItem, { type: 'path' }> => q.type === 'path');
       if (firstPath) {
@@ -301,7 +314,7 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
 
       const phase = phaseRef.current;
       const item = activeItemRef.current;
-      const sp = SPEEDS[speedIdxRef.current];
+      const sp = DRAW_SPEED;
 
       if (phase === 'hop' && item) {
         setScratch(0);
@@ -525,34 +538,52 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
             </button>
             <button
               type="button"
-              className={`${styles.ctrlBtn} ${styles.ctrlOn}`}
-              onClick={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)}
-            >
-              {SPEEDS[speedIdx].label}
-            </button>
-            <button
-              type="button"
-              className={`${styles.ctrlBtn} ${autoFlip ? styles.ctrlOn : ''}`}
-              onClick={toggleAutoFlip}
-            >
-              Auto-flip: {autoFlip ? 'On' : 'Off'}
-            </button>
-            <button
-              type="button"
-              className={`${styles.ctrlBtn} ${soundOn ? styles.ctrlOn : ''}`}
-              onClick={toggleSound}
-              title="Subtle paper-scratch audio"
-            >
-              {soundOn ? '🔊 Sound' : '🔇 Sound'}
-            </button>
-            <button
-              type="button"
               className={`${styles.ctrlBtn} ${doodleMode ? styles.ctrlDoodle : ''}`}
               onClick={toggleDoodle}
               title="Draw your own notes right on top of the sketchpad"
             >
-              {doodleMode ? '✎ Doodling!' : '✎ Doodle'}
+              {doodleMode ? '✎ Drawing' : '✎ Draw'}
             </button>
+            <div className={styles.moreWrap} ref={optionsRef}>
+              <button
+                type="button"
+                className={`${styles.ctrlBtn} ${styles.moreBtn} ${optionsOpen ? styles.ctrlOn : ''}`}
+                onClick={() => setOptionsOpen((prev) => !prev)}
+                aria-label="Sketchbook options"
+                aria-expanded={optionsOpen}
+                title="Options"
+              >
+                ···
+              </button>
+              {optionsOpen && (
+                <div className={styles.moreMenu} role="menu">
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={autoFlip}
+                    className={styles.menuItem}
+                    onClick={toggleAutoFlip}
+                  >
+                    <span>Auto-flip slides</span>
+                    <span className={`${styles.menuState} ${autoFlip ? styles.menuStateOn : ''}`}>
+                      {autoFlip ? 'On' : 'Off'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={soundOn}
+                    className={styles.menuItem}
+                    onClick={toggleSound}
+                  >
+                    <span>Paper sound</span>
+                    <span className={`${styles.menuState} ${soundOn ? styles.menuStateOn : ''}`}>
+                      {soundOn ? 'On' : 'Off'}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

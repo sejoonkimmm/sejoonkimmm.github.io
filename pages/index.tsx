@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
 import type { DiagramKey } from '@/components/sketchbook/diagrams';
+import CareerStorybook from '@/components/journey/CareerStorybook';
 import { getExperiences } from '@/data/experiences';
 import { getAllArticles } from '@/lib/articles';
 import { getCertifications } from '@/lib/certifications';
@@ -127,17 +128,9 @@ export default function HomePage({
             Platform &amp; DevOps Engineer · M.Sc. Cybersecurity (AI Security)
           </span>
         </div>
-        <div className={styles.heroMetrics}>
-          <span className={`${styles.mChip} ${styles.chipMint}`}>
-            <b>-82%</b> K8s spend
-          </span>
-          <span className={`${styles.mChip} ${styles.chipLav}`}>
-            <b>-100%</b> Crit CVEs
-          </span>
-          <span className={`${styles.mChip} ${styles.chipAmb}`}>
-            <b>15s → 0s</b> rollout
-          </span>
-        </div>
+        <span className={styles.heroCaption}>
+          Interactive architecture notes · click any tab to redraw
+        </span>
       </section>
 
       {/* LIVE 3D PBR PEN + RAZOR-SHARP VECTOR ARCHITECTURE SKETCHBOOK */}
@@ -150,29 +143,6 @@ export default function HomePage({
         <div className={styles.secHead}>
           <h2 className={styles.secTitle}>Shipped KPIs</h2>
           <span className={styles.secSub}>baseline → after production outcomes</span>
-        </div>
-
-        <div className={styles.numbersGrid}>
-          <div className={styles.numSlip}>
-            <div className={`${styles.numBig} ${styles.toneMint}`}>-82%</div>
-            <div className={styles.numTitle}>Monthly K8s infra cost</div>
-            <div className={styles.numNote}>Azure AKS → Hetzner kubeadm HA · ~5m PG cutover</div>
-          </div>
-          <div className={styles.numSlip}>
-            <div className={`${styles.numBig} ${styles.toneLavender}`}>-100%</div>
-            <div className={styles.numTitle}>Critical CVEs &amp; public storage</div>
-            <div className={styles.numNote}>AI patching (-89.5% High) · Private Endpoints</div>
-          </div>
-          <div className={styles.numSlip}>
-            <div className={`${styles.numBig} ${styles.toneAmber}`}>15s → 0s</div>
-            <div className={styles.numTitle}>Zero-downtime rollouts</div>
-            <div className={styles.numNote}>-83% manual ArgoCD gates · ~279 hrs/yr saved</div>
-          </div>
-          <div className={styles.numSlip}>
-            <div className={`${styles.numBig} ${styles.toneCobalt}`}>-98%</div>
-            <div className={styles.numTitle}>Active banking CVEs</div>
-            <div className={styles.numNote}>150+ → &lt;5 via Trivy · -90% monitoring spend</div>
-          </div>
         </div>
 
         <div className={styles.kpiLedger}>
@@ -212,14 +182,16 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ENGINEERING JOURNEY (Links directly to full per-role KPI pages!) */}
+      {/* ENGINEERING JOURNEY (Flipbook Story + per-role KPI ledger) */}
       <section className={styles.block} id="journey">
         <div className={styles.secHead}>
           <h2 className={styles.secTitle}>Journey</h2>
           <span className={styles.secSub}>
-            Korea → Wolfsburg → Bielefeld → Düsseldorf · click any role for full KPIs
+            2017 → 2026 · Korea → Wolfsburg → Bielefeld → Düsseldorf
           </span>
         </div>
+
+        <CareerStorybook />
 
         <div className={styles.ledger}>
           {experiences.map((exp) => {
@@ -377,7 +349,7 @@ export async function getStaticProps() {
   return {
     props: {
       title: 'Platform & DevOps Engineer',
-      articles: allArticles.slice(0, 6),
+      articles: allArticles.slice(0, 4),
       totalArticleCount: allArticles.length,
       certifications,
       experiences,
