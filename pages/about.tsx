@@ -44,9 +44,11 @@ const AboutPage = () => {
               2026 — Present).
             </p>
             <p className={styles.paragraph}>
-              Operating and hardening 56 microservices (170 ArgoCD applications) on AKS — driving
-              zero-downtime rollout engineering, Terraform Private Endpoint network isolation, Key
-              Vault External Secrets migration, and AI-assisted CVE remediation.
+              Operating and hardening high-traffic AKS infrastructure for DKV Mobility&apos;s
+              pan-European toll &amp; mobility platform (serving 430,000+ B2B fleet customers
+              across 50+ European countries and 15+ toll domains) — driving zero-downtime rollout
+              engineering, Terraform Private Endpoint isolation, Key Vault ESO secret migration,
+              and AI-assisted CVE remediation.
             </p>
           </section>
 

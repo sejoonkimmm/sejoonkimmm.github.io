@@ -3,9 +3,8 @@ title: 'Microsoft Azure Solutions Architect Expert'
 date: '2025-09-01'
 provider: 'Microsoft'
 description: 'Expertise in designing solutions that run on Azure (AZ-305)'
-credentialId: ''
-expiryDate: '2026-08-31'
-verificationUrl: ''
+credentialId: 'AZ-305'
+verificationUrl: 'https://learn.microsoft.com/en-us/users/sejoonkim-9926/credentials/992207e8a86ee2dc?ref=https%3A%2F%2Fwww.linkedin.com%2F'
 skills:
   - Azure
   - Solution Architecture

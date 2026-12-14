@@ -1,125 +1,21 @@
 ---
-title: "Inception of Things"
-date: "March 2024 - May 2024"
-description: "A comprehensive DevOps project showcasing Kubernetes, Infrastructure as Code, and container orchestration."
-tags: ["DevOps", "Kubernetes", "Docker", "Infrastructure"]
-readTime: "7 min read"
+title: "Inception-of-Things (42 Wolfsburg)"
+date: "2024"
+description: "Hands-on Kubernetes and GitOps systems project at 42 Wolfsburg: multi-VM Vagrant K3s clusters, Traefik host routing, and K3d + ArgoCD declarative synchronization."
+tags: ["Kubernetes", "K3s", "K3d", "ArgoCD", "Vagrant", "GitOps"]
+readTime: "3 min read"
 ---
 
-# Inception of Things
+42 Network infrastructure track project built from bare virtual machines up to a working GitOps deployment pipeline.
 
-A comprehensive DevOps infrastructure project demonstrating modern cloud-native technologies.
+![Inception-of-Things K3s & ArgoCD GitOps Architecture](/images/architecture/iot-k3s-architecture.png)
 
-## Project Summary
+## Scope
 
-Inception of Things is an advanced DevOps project that showcases the implementation of modern infrastructure practices using Kubernetes, Docker, and Infrastructure as Code principles.
+1. **Multi-node K3s on Vagrant**: Automated provisioning of a K3s server VM (control plane) and K3s agent VM (worker) over a private virtual network with deterministic bootstrap scripts.
+2. **Ingress & Multi-App Routing**: Deployed three web workloads behind K3s's Traefik Ingress controller using host-based routing (`app1.com`, `app2.com`, and fallback default backend) and replica scaling.
+3. **K3d + ArgoCD GitOps (plus local GitLab bonus)**: Replaced imperative `kubectl apply` with an ArgoCD-managed K3d cluster watching a Git manifest repository — pushing a tag change (`v1 → v2`) automatically reconciles the `dev` namespace with `prune` and `selfHeal`.
 
-![Kubernetes Architecture](/images/external_secret.jpg)
+## Why It Mattered
 
-## Architecture Overview
-
-The project implements a multi-tier architecture:
-
-- **Container Layer**: Docker containers for application packaging
-- **Orchestration Layer**: Kubernetes for container management
-- **Infrastructure Layer**: Infrastructure as Code with Terraform
-- **Monitoring Layer**: Prometheus and Grafana for observability
-
-## Technologies Implemented
-
-### Core Technologies
-- **Kubernetes**: Container orchestration platform
-- **Docker**: Containerization technology
-- **Terraform**: Infrastructure as Code
-- **Helm**: Kubernetes package manager
-
-### DevOps Tools
-- **CI/CD**: GitHub Actions
-- **Monitoring**: Prometheus, Grafana
-- **Logging**: ELK Stack
-- **Security**: Falco, OPA
-
-## Implementation Details
-
-### Kubernetes Configuration
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web-app
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: web-app
-  template:
-    metadata:
-      labels:
-        app: web-app
-    spec:
-      containers:
-      - name: web-app
-        image: nginx:alpine
-        ports:
-        - containerPort: 80
-```
-
-### Infrastructure as Code
-
-```hcl
-resource "kubernetes_deployment" "web_app" {
-  metadata {
-    name = "web-app"
-    labels = {
-      App = "WebApp"
-    }
-  }
-
-  spec {
-    replicas = 3
-    selector {
-      match_labels = {
-        App = "WebApp"
-      }
-    }
-    template {
-      metadata {
-        labels = {
-          App = "WebApp"
-        }
-      }
-      spec {
-        container {
-          image = "nginx:alpine"
-          name  = "web-app"
-          port {
-            container_port = 80
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-## Key Features
-
-1. **Auto-scaling**: Horizontal Pod Autoscaler
-2. **Load Balancing**: Ingress controllers
-3. **Service Mesh**: Istio implementation
-4. **Security**: RBAC and Pod Security Policies
-
-## Challenges Overcome
-
-- Complex networking configurations
-- Storage persistence in containers
-- Security hardening
-- Performance optimization
-
-## Results and Impact
-
-- 99.9% uptime achieved
-- 50% reduction in deployment time
-- Improved scalability and reliability
-- Enhanced security posture
+This was the bridge from Linux/Docker fundamentals into declarative Kubernetes operations — the exact GitOps reconciliation pattern I later scaled to production clusters at CloudCops and DKV Mobility.

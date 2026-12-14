@@ -1,77 +1,26 @@
 ---
-title: "Car Instrument"
-date: "June 2024 - September 2024"
-description: "A Visual Studio Code themed developer portfolio built with Next.js and CSS Modules."
-tags: ["Portfolio", "Next.js", "CSS Modules", "VSCode Theme"]
-readTime: "4 min read"
+title: "SEA:ME — Vehicle Instrument Cluster CI/CD"
+date: "July 2024 — December 2024"
+description: "Containerized ARM cross-compilation toolchain and GitHub Actions CI/CD for a Volkswagen-sponsored C++ / Qt 6 automotive instrument cluster targeting Raspberry Pi hardware."
+tags: ["Automotive", "CI/CD", "Docker", "ARM", "QEMU", "GitHub Actions"]
+readTime: "3 min read"
 ---
 
-# Car Instrument
+Build engineering and automated hardware delivery for a C++ / Qt 6 automotive instrument cluster built inside the Volkswagen-sponsored **SEA:ME** program in Wolfsburg.
 
-A Visual Studio Code themed developer portfolio project.
+![SEA:ME Containerized ARM Cross-Compilation Pipeline](/images/architecture/seame-arm-cicd.png)
 
-## Project Overview
+## Problem
 
-Car Instrument is an innovative portfolio website that mimics the familiar interface of Visual Studio Code, providing developers with a unique way to showcase their skills and projects.
+Cross-compiling Qt 6 and C++ for ARM Raspberry Pi OS broke differently on every contributor's laptop (macOS, Linux, Windows/WSL). New contributors routinely burned 1–2 days just trying to produce a first runnable binary.
 
-## Key Features
+## Architecture & Implementation
 
-- **VSCode-inspired Design**: Familiar interface for developers
-- **Syntax Highlighting**: Code examples with proper highlighting
-- **File Explorer**: Navigate through different sections like VSCode
-- **Terminal Integration**: Interactive terminal-like components
+- **Single-command Docker cross-toolchain**: Bundled CMake, C++ / Qt 6, and the ARM GCC cross-compiler with **QEMU user-mode emulation** so any host OS builds and executes ARM binaries identically.
+- **Cached PR CI**: Built GitHub Actions workflows with Docker BuildKit layer caching and `actions/cache`, running ARM builds and QEMU checks on every pull request without requiring physical hardware.
+- **Hardware release packaging**: Automated versioned tarball releases deployed directly onto physical **PiRacer** (Raspberry Pi OS ARM) dev kits.
 
-## Technical Stack
+## Outcome
 
-- **Framework**: Next.js 13+
-- **Styling**: CSS Modules
-- **Icons**: VSCode Icons
-- **Deployment**: Vercel
-
-## Design Philosophy
-
-The design philosophy centers around creating a familiar environment for developers:
-
-```typescript
-interface PortfolioSection {
-  id: string;
-  title: string;
-  content: React.ReactNode;
-  icon: IconType;
-}
-
-const sections: PortfolioSection[] = [
-  {
-    id: 'about',
-    title: 'About Me',
-    content: <AboutComponent />,
-    icon: VscAccount
-  }
-];
-```
-
-## Implementation Highlights
-
-### File Explorer Component
-- Hierarchical navigation structure
-- Collapsible folders
-- File type icons
-
-### Editor Component
-- Syntax highlighting for multiple languages
-- Line numbers
-- Tab management
-
-## Performance Optimizations
-
-- Server-side rendering with Next.js
-- Image optimization
-- Code splitting
-- Lazy loading
-
-## Future Roadmap
-
-- Theme customization options
-- Extension marketplace simulation
-- Real-time collaboration features
-- Mobile responsive improvements
+- Cut first-build contributor onboarding from **1–2 days to 1–2 hours (~90% reduction)** across macOS, Linux, and WSL.
+- Enabled contributors without physical dev kits to validate ARM builds continuously on every PR.

@@ -7,9 +7,9 @@ export const experiences: Experience[] = [
     organization: 'DKV Mobility',
     role: 'Platform & DevOps Engineer',
     period: 'September 2026 — Present',
-    location: 'Germany',
+    location: 'Düsseldorf, Germany',
     description:
-      'Operating and hardening an enterprise mobility platform spanning 56 microservices and 170 ArgoCD applications on AKS. Standardized GitOps delivery (−83% manual gates, −89% gate wait), eliminated 15s ConfigMap rollout outages across 32 production services, closed 100% of public storage exposure via Terraform Private Endpoints, and built an AI-assisted patching workflow clearing 100% of Critical CVEs across 19 repos in 1 day.',
+      'Operating and hardening high-traffic AKS infrastructure supporting DKV Mobility’s pan-European toll & mobility platform (430,000+ active B2B customers across 50+ European countries and 15+ toll domains). Cut manual release gates by 83% and wait time by 89%, eliminated 15s ConfigMap rollout outages, closed 100% of public storage exposure via Terraform Private Endpoints, and built an AI-assisted patching workflow clearing 100% of Critical CVEs.',
     logo: '/logos/azure.svg',
     tags: ['AKS', 'ArgoCD', 'Terraform', 'Zero-Trust', 'Snyk', 'ESO'],
   },

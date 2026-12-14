@@ -3,9 +3,8 @@ title: 'Microsoft Azure Administrator Associate'
 date: '2025-08-01'
 provider: 'Microsoft'
 description: 'Skills to implement, monitor, and maintain Microsoft Azure solutions (AZ-104)'
-credentialId: ''
-expiryDate: '2026-08-01'
-verificationUrl: ''
+credentialId: 'AZ-104'
+verificationUrl: 'https://learn.microsoft.com/en-us/users/sejoonkim-9926/credentials/bc891447554aea83?ref=https%3A%2F%2Fwww.linkedin.com%2F'
 skills:
   - Azure
   - Virtual Machines

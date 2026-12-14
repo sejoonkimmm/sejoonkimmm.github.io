@@ -4,24 +4,23 @@ import styles from '@/styles/ContactYaml.module.css';
 const contactData = {
   metadata: {
     name: 'Sejoon Kim',
-    role: 'DevOps Engineer',
-    location: 'Wolfsburg, Germany',
+    role: 'Platform & DevOps Engineer',
+    location: 'Düsseldorf, Germany',
     timezone: 'Europe/Berlin',
   },
   contact: {
     email: 'skim.devops@gmail.com',
-    phone: '+49 171 2742820',
-    website: 'www.sejoonkim.me',
+    website: 'sejoonkim.me',
   },
   social: {
     github: 'sejoonkimmm',
     linkedin: 'sejokimde',
   },
   availability: {
-    status: 'CloudCops',
+    status: 'DKV Mobility',
     preferred_contact: 'email',
     response_time: '24hours',
-  }
+  },
 };
 
 const ContactYaml = () => {
@@ -92,7 +91,7 @@ const ContactYaml = () => {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <span className={styles.comment}># DevOps Engineer Contact Configuration</span>
+        <span className={styles.comment}># Platform &amp; DevOps Engineer Contact Configuration</span>
       </div>
       <div className={styles.yamlContent}>
         <div className={styles.line}>

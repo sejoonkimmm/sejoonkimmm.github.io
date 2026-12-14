@@ -5,21 +5,15 @@ provider: "Amazon Web Services"
 description: "Validates technical expertise in provisioning, operating, and managing distributed application systems on the AWS platform (DOP-C02)"
 credentialId: "DOP-C02"
 expiryDate: "15.08.2027"
-verificationUrl: "https://www.credly.com/badges/example"
+verificationUrl: "https://www.credly.com/badges/a95b1cc2-96ea-4879-812e-decd2c0c0c39/public_url"
 skills: ["AWS", "DevOps", "CI/CD", "Infrastructure as Code", "Monitoring", "Security"]
 level: "Professional"
 logo: "/logos/dop_icon.png"
 ---
 
-# AWS Certified DevOps Engineer - Professional
+# AWS Certified DevOps Engineer — Professional
 
-Advanced certification demonstrating expertise in AWS DevOps practices and implementation.
-
-## Certification Overview
-
-The AWS Certified DevOps Engineer - Professional certification validates technical expertise in provisioning, operating, and managing distributed application systems on the AWS platform. This certification covers advanced DevOps practices and AWS services.
-
-![AWS DevOps Architecture](/images/external_secret.jpg)
+Validates technical expertise in provisioning, operating, and managing distributed application systems on AWS (exam `DOP-C02`).
 
 ## Certification Details
 

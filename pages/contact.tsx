@@ -7,8 +7,8 @@ const ContactPage = () => {
     <div className={styles.layout}>
       <h1 className={styles.pageTitle}>Contact Me</h1>
       <p className={styles.pageSubtitle}>
-        Infrastructure automation specialist and cloud architect.
-        Always open to discuss DevOps, Site Reliability, and Platform Engineering.
+        Platform &amp; DevOps Engineer based in Düsseldorf, Germany.
+        Open to technical conversations around Kubernetes platforms, GitOps, zero-trust security, and AI security.
       </p>
       <div className={styles.container}>
         <div className={styles.contactContainer}>

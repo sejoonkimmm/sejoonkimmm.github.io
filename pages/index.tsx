@@ -51,6 +51,8 @@ export default function HomePage({
 
   const tuningRef = useRef<ButterflyTuning>({ ...DEFAULT_TUNING });
   const slideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const swarmBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const updateTuning = <K extends keyof ButterflyTuning>(key: K, value: ButterflyTuning[K]) => {
     tuningRef.current[key] = value;
@@ -100,9 +102,13 @@ export default function HomePage({
     return () => clearInterval(id);
   }, [autoPlay, activeSlide, selectSlide]);
 
-  // Keyboard arrow shortcuts for switching chapters
+  // Keyboard arrow shortcuts + Escape to close Swarm controls drawer
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && drawerOpen) {
+        setDrawerOpen(false);
+        return;
+      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowRight') selectSlide(activeSlide + 1);
@@ -110,7 +116,21 @@ export default function HomePage({
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [activeSlide, selectSlide]);
+  }, [activeSlide, selectSlide, drawerOpen]);
+
+  // Close Swarm controls drawer when clicking outside it
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (drawerRef.current?.contains(target)) return;
+      if (swarmBtnRef.current?.contains(target)) return;
+      setDrawerOpen(false);
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    return () => window.removeEventListener('pointerdown', handlePointerDown);
+  }, [drawerOpen]);
 
   useEffect(() => {
     return () => {
@@ -184,6 +204,7 @@ export default function HomePage({
 
             <div className={styles.seqControls}>
               <button
+                ref={swarmBtnRef}
                 type="button"
                 className={styles.controlPill}
                 onClick={() => setDrawerOpen((prev) => !prev)}
@@ -204,10 +225,21 @@ export default function HomePage({
         </section>
 
         {drawerOpen && (
-          <aside className={styles.studioDrawer} aria-label="Real-time butterfly swarm controls">
+          <aside
+            ref={drawerRef}
+            className={styles.studioDrawer}
+            aria-label="Real-time butterfly swarm controls"
+          >
             <div className={styles.drawerTitle}>
               <span>Three.js Butterflies</span>
-              <span>Real-Time WebGL</span>
+              <button
+                type="button"
+                className={styles.drawerCloseBtn}
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close swarm controls"
+              >
+                ×
+              </button>
             </div>
             <div className={styles.ctrlRow}>
               <div className={styles.ctrlHead}>
@@ -297,13 +329,13 @@ export default function HomePage({
               <div className={styles.kpiCell}>
                 <div className={`${styles.kpiNum} ${styles.kpiAccent}`}>0s</div>
                 <div className={styles.kpiLabel}>
-                  ConfigMap rollout outage across 32 production services (down from 15s)
+                  ConfigMap rollout outage across production toll workloads (down from 15s)
                 </div>
               </div>
               <div className={styles.kpiCell}>
                 <div className={styles.kpiNum}>−89%</div>
                 <div className={styles.kpiLabel}>
-                  Release gate wait across 56 microservices &amp; 170 ArgoCD apps
+                  Release gate wait across pan-European toll &amp; mobility GitOps delivery
                 </div>
               </div>
               <div className={styles.kpiCell}>
@@ -324,13 +356,14 @@ export default function HomePage({
               <Link href="/experiences/dkv-mobility-platform-devops" className={styles.ledgerRow}>
                 <div className={`${styles.ledgerVal} ${styles.ledgerLavender}`}>−89% wait</div>
                 <div>
-                  <h3>Enterprise GitOps Fleet &amp; Zero-Downtime Platform · DKV Mobility</h3>
+                  <h3>Pan-European Toll &amp; Mobility Platform · DKV Mobility</h3>
                   <p>
-                    Standardized 56 microservices (170 ArgoCD apps) on GitOps, cut manual release
-                    gates by 83% (~3,750 gates &amp; ~279 wait-hrs/yr removed), eliminated 15s
-                    ConfigMap rollout outages across 32 prod services, closed 100% public storage
-                    exposure via Terraform Private Endpoints, and built an AI patching skill
-                    clearing 100% of Critical CVEs across 19 repos in 1 day.
+                    Operating high-traffic AKS infrastructure supporting DKV Mobility&apos;s
+                    European toll &amp; mobility ecosystem (430,000+ active B2B customers across
+                    50+ countries and 15+ toll domains). Cut manual release gates by 83% and wait
+                    time by 89% (~279 wait-hrs/yr saved), eliminated 15s ConfigMap rollout outages,
+                    closed 100% of public storage exposure via Terraform Private Endpoints, and
+                    built an AI-assisted patching workflow clearing 100% of Critical CVEs.
                   </p>
                 </div>
                 <div className={styles.ledgerMeta}>

@@ -3,9 +3,8 @@ title: "Certified Kubernetes Administrator (CKA)"
 date: "20.05.2024"
 provider: "Cloud Native Computing Foundation"
 description: "Demonstrates the ability to perform the responsibilities of Kubernetes administrator"
-credentialId: "CKA-567890"
-expiryDate: "20.05.2027"
-verificationUrl: "https://www.credly.com/badges/example"
+credentialId: "CKA"
+verificationUrl: "https://www.credly.com/badges/fa890236-549c-40ce-b957-5e748629696b"
 skills: ["Kubernetes", "Container Orchestration", "kubectl", "Pod Management", "Networking", "Storage"]
 level: "Associate"
 logo: "/logos/cka_icon.png"
@@ -13,13 +12,7 @@ logo: "/logos/cka_icon.png"
 
 # Certified Kubernetes Administrator (CKA)
 
-Professional certification demonstrating expertise in Kubernetes cluster administration and management.
-
-## Certification Overview
-
-The Certified Kubernetes Administrator (CKA) program provides assurance that CKA holders have the skills, knowledge, and competency to perform the responsibilities of Kubernetes administrators.
-
-![Kubernetes Architecture](/images/external_secret.jpg)
+Performance-based CNCF certification validating hands-on Kubernetes cluster administration, networking, security, and live troubleshooting.
 
 ## Certification Details
 
