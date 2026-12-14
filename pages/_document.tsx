@@ -4,11 +4,11 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        <meta name="theme-color" content="#06070a" />
+        <meta name="theme-color" content="#ffffff" />
         <link
           rel="icon"
           type="image/svg+xml"
-          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2306070a' stroke='%23e5e7eb' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23b8a4f2'/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%23ffffff' stroke='%23141824' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%236b4de6'/%3E%3C/svg%3E"
         />
       </Head>
       <body>

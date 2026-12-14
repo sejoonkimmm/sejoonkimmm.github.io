@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
-import {
-  AUTO_CYCLE_SECONDS,
-  BUTTERFLY_PRESETS,
-  ButterflyTuning,
-  DEFAULT_TUNING,
-} from '@/components/butterflies/config';
+import type { DiagramKey } from '@/components/sketchbook/diagrams';
 import { getExperiences } from '@/data/experiences';
 import { getAllArticles } from '@/lib/articles';
 import { getCertifications } from '@/lib/certifications';
@@ -15,9 +10,16 @@ import { Article, Certification, Experience } from '@/types';
 
 import styles from '@/styles/HomePage.module.css';
 
-const ButterflyStage = dynamic(
-  () => import('@/components/butterflies/ButterflyStage'),
-  { ssr: false },
+const SketchbookStage = dynamic(
+  () => import('@/components/sketchbook/SketchbookStage'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className={styles.stageSkeleton} aria-label="Loading interactive 3D sketchbook">
+        <span>Preparing drafting paper &amp; 3D pen...</span>
+      </div>
+    ),
+  },
 );
 
 interface HomePageProps {
@@ -27,12 +29,78 @@ interface HomePageProps {
   experiences: Experience[];
 }
 
-function getVerifyBadgeLabel(cert: Certification): string {
-  const code = cert.credentialId ? `${cert.credentialId} · ` : '';
-  if (!cert.verificationUrl) return cert.credentialId || cert.level;
-  if (cert.verificationUrl.includes('credly.com')) return `${code}Credly ↗`;
-  if (cert.verificationUrl.includes('learn.microsoft.com')) return `${code}Microsoft ↗`;
-  return `${code}Verify ↗`;
+interface KpiRow {
+  metric: string;
+  tone: 'mint' | 'lavender' | 'amber' | 'cobalt';
+  scope: string;
+  summary: string;
+  href: string;
+  sketch?: DiagramKey;
+}
+
+const KPI_LEDGER: KpiRow[] = [
+  {
+    metric: '15s → 0s',
+    tone: 'mint',
+    scope: 'DKV Mobility · Rollout Reliability',
+    summary: 'Zero-downtime ConfigMap rollouts & -89% ArgoCD release wait (~279 hrs/yr returned)',
+    href: '/experiences/dkv-mobility-platform-devops',
+    sketch: 'dkv',
+  },
+  {
+    metric: '-100% Crit',
+    tone: 'lavender',
+    scope: 'DKV Mobility · Supply-Chain & Zero-Trust',
+    summary: 'AI-assisted CVE patching (-89.5% High), Key Vault ESO, Terraform Private Endpoints',
+    href: '/experiences/dkv-mobility-platform-devops',
+    sketch: 'dkv',
+  },
+  {
+    metric: '-82% spend',
+    tone: 'mint',
+    scope: 'CloudCops · Travel Platform K8s',
+    summary: 'Azure AKS → self-managed Hetzner HA (kubeadm, Cilium, Traefik Gateway API, ~5m PG cutover)',
+    href: '/projects/travel-platform',
+    sketch: 'travel',
+  },
+  {
+    metric: '-98% CVEs',
+    tone: 'cobalt',
+    scope: 'CloudCops · FinTech DevSecOps',
+    summary: 'Active cluster CVEs cut 150+ → <5 via Trivy Operator + self-hosted observability (-90% cost)',
+    href: '/projects/fintech-platform',
+    sketch: 'fintech',
+  },
+  {
+    metric: '-85% time',
+    tone: 'amber',
+    scope: 'CloudCops · Azure IaC Automation',
+    summary: 'Entra ID App Registrations 30m → <5m via Terraform + Python SDK + Key Vault + Helm modules',
+    href: '/projects/azure-automation',
+    sketch: 'azure',
+  },
+  {
+    metric: '1–2d → 1h',
+    tone: 'amber',
+    scope: 'Volkswagen SEA:ME · ARM64 CI/CD',
+    summary: 'Containerized ARM64 cross-compilation (Buildx + QEMU) cutting build time 70% for PiRacer bench',
+    href: '/experiences/seame-devops-engineer',
+    sketch: 'seame',
+  },
+];
+
+const EXP_SKETCH_MAP: Record<string, { key: DiagramKey; label: string }> = {
+  'dkv-mobility-platform-devops': { key: 'dkv', label: 'Sketch 01 ↑' },
+  'cloudcops-devops-engineer': { key: 'travel', label: 'Sketch 02 ↑' },
+  'seame-devops-engineer': { key: 'seame', label: 'Sketch 05 ↑' },
+  '42seoul-student-council-president': { key: 'transcendence', label: 'Sketch 06 ↑' },
+};
+
+function getVerifyLabel(cert: Certification): string {
+  if (!cert.verificationUrl) return 'Details →';
+  if (cert.verificationUrl.includes('credly.com')) return 'Credly ↗';
+  if (cert.verificationUrl.includes('learn.microsoft.com')) return 'Microsoft Learn ↗';
+  return 'Verify ↗';
 }
 
 export default function HomePage({
@@ -41,590 +109,263 @@ export default function HomePage({
   certifications,
   experiences,
 }: HomePageProps) {
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [displayedSlide, setDisplayedSlide] = useState(0);
-  const [switching, setSwitching] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [tuningUI, setTuningUI] = useState<ButterflyTuning>(DEFAULT_TUNING);
+  const [activeDiagram, setActiveDiagram] = useState<DiagramKey>('dkv');
 
-  const tuningRef = useRef<ButterflyTuning>({ ...DEFAULT_TUNING });
-  const slideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const drawerRef = useRef<HTMLElement | null>(null);
-  const swarmBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  const updateTuning = <K extends keyof ButterflyTuning>(key: K, value: ButterflyTuning[K]) => {
-    tuningRef.current[key] = value;
-    setTuningUI((prev) => ({ ...prev, [key]: value }));
+  const jumpToSketch = (key: DiagramKey) => {
+    setActiveDiagram(key);
+    const el = document.getElementById('sketches');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const selectSlide = useCallback((nextIdx: number) => {
-    const safeIdx = ((nextIdx % BUTTERFLY_PRESETS.length) + BUTTERFLY_PRESETS.length) % BUTTERFLY_PRESETS.length;
-    setActiveSlide(safeIdx);
-    setProgress(0);
-    setSwitching(true);
-
-    if (slideTimerRef.current) clearTimeout(slideTimerRef.current);
-    slideTimerRef.current = setTimeout(() => {
-      setDisplayedSlide(safeIdx);
-      setSwitching(false);
-    }, 240);
-  }, []);
-
-  // Sync topbar brand dot accent cleanly with the active chapter mood
-  useEffect(() => {
-    const dot = document.getElementById('global-brand-dot');
-    const accent = BUTTERFLY_PRESETS[activeSlide]?.accentCss;
-    if (dot && accent) {
-      dot.style.background = accent;
-      dot.style.boxShadow = `0 0 11px ${accent}cc`;
-    }
-  }, [activeSlide]);
-
-  // Smooth auto-advance timer
-  useEffect(() => {
-    if (!autoPlay) return;
-    const tickMs = 60;
-    const stepPct = (tickMs / (AUTO_CYCLE_SECONDS * 1000)) * 100;
-
-    const id = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + stepPct;
-        if (next >= 100) {
-          selectSlide(activeSlide + 1);
-          return 0;
-        }
-        return next;
-      });
-    }, tickMs);
-
-    return () => clearInterval(id);
-  }, [autoPlay, activeSlide, selectSlide]);
-
-  // Keyboard arrow shortcuts + Escape to close Swarm controls drawer
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && drawerOpen) {
-        setDrawerOpen(false);
-        return;
-      }
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight') selectSlide(activeSlide + 1);
-      if (e.key === 'ArrowLeft') selectSlide(activeSlide - 1);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [activeSlide, selectSlide, drawerOpen]);
-
-  // Close Swarm controls drawer when clicking outside it
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const handlePointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (drawerRef.current?.contains(target)) return;
-      if (swarmBtnRef.current?.contains(target)) return;
-      setDrawerOpen(false);
-    };
-    window.addEventListener('pointerdown', handlePointerDown);
-    return () => window.removeEventListener('pointerdown', handlePointerDown);
-  }, [drawerOpen]);
-
-  useEffect(() => {
-    return () => {
-      if (slideTimerRef.current) clearTimeout(slideTimerRef.current);
-    };
-  }, []);
-
-  const currentCopy = BUTTERFLY_PRESETS[displayedSlide] ?? BUTTERFLY_PRESETS[0];
-
   return (
-    <>
-      <ButterflyStage
-        activePresetIndex={activeSlide}
-        tuningRef={tuningRef}
-        className={styles.stageWrap}
-      />
-      <div className={styles.heroScrim} />
-
-      <div className={styles.contentRoot}>
-        {/* FULL-VIEWPORT HERO */}
-        <section className={styles.hero}>
-          <div className={styles.heroCopy}>
-            <div className={`${styles.chapterStage} ${switching ? styles.switching : ''}`}>
-              <h1 className={styles.heroTitle}>{currentCopy.title}</h1>
-              <p className={styles.heroDesc}>{currentCopy.desc}</p>
-              <div className={styles.heroProof} style={{ color: currentCopy.accentCss }}>
-                {currentCopy.proof}
-              </div>
-            </div>
-
-            <div className={styles.heroActions}>
-              <a href="#impact" className={styles.btnPrimary}>
-                Explore Production Impact
-              </a>
-              <a href="#journey" className={styles.btnSecondary}>
-                Engineering Journey
-              </a>
-            </div>
-
-            <p className={styles.orbitHint}>
-              Move cursor to summon swarm · Drag canvas to orbit
-            </p>
-          </div>
-
-          <div className={styles.sequenceBar} role="tablist" aria-label="Featured engineering pillars">
-            {BUTTERFLY_PRESETS.map((preset, idx) => {
-              const isActive = idx === activeSlide;
-              const widthPct = idx < activeSlide ? 100 : isActive ? progress : 0;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => selectSlide(idx)}
-                  className={`${styles.seqItem} ${isActive ? styles.seqItemActive : ''}`}
-                >
-                  <div className={styles.seqTrack}>
-                    <div
-                      className={`${styles.seqFill} ${preset.isAmber ? styles.seqFillAmber : ''}`}
-                      style={{ width: `${widthPct}%` }}
-                    />
-                  </div>
-                  <div className={styles.seqLabel}>
-                    <span>{preset.label}</span>
-                    <span className={styles.seqSub}>{preset.sublabel}</span>
-                  </div>
-                </button>
-              );
-            })}
-
-            <div className={styles.seqControls}>
-              <button
-                ref={swarmBtnRef}
-                type="button"
-                className={styles.controlPill}
-                onClick={() => setDrawerOpen((prev) => !prev)}
-                aria-expanded={drawerOpen}
-              >
-                Swarm
-              </button>
-              <button
-                type="button"
-                className={styles.controlPill}
-                onClick={() => setAutoPlay((prev) => !prev)}
-                aria-label="Pause or resume chapter reel"
-              >
-                {autoPlay ? 'Pause' : 'Play'}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {drawerOpen && (
-          <aside
-            ref={drawerRef}
-            className={styles.studioDrawer}
-            aria-label="Real-time butterfly swarm controls"
-          >
-            <div className={styles.drawerTitle}>
-              <span>Three.js Butterflies</span>
-              <button
-                type="button"
-                className={styles.drawerCloseBtn}
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close swarm controls"
-              >
-                ×
-              </button>
-            </div>
-            <div className={styles.ctrlRow}>
-              <div className={styles.ctrlHead}>
-                <label htmlFor="ctrl-speed">Flight Speed</label>
-                <span className={styles.ctrlVal}>{tuningUI.flightSpeed.toFixed(2)}×</span>
-              </div>
-              <input
-                id="ctrl-speed"
-                type="range"
-                min="0.25"
-                max="1.80"
-                step="0.05"
-                value={tuningUI.flightSpeed}
-                onChange={(e) => updateTuning('flightSpeed', Number(e.target.value))}
-              />
-            </div>
-            <div className={styles.ctrlRow}>
-              <div className={styles.ctrlHead}>
-                <label htmlFor="ctrl-glow">Wing Luminance</label>
-                <span className={styles.ctrlVal}>{tuningUI.glowIntensity.toFixed(2)}×</span>
-              </div>
-              <input
-                id="ctrl-glow"
-                type="range"
-                min="0.50"
-                max="1.60"
-                step="0.05"
-                value={tuningUI.glowIntensity}
-                onChange={(e) => updateTuning('glowIntensity', Number(e.target.value))}
-              />
-            </div>
-            <div className={styles.ctrlRow}>
-              <div className={styles.ctrlHead}>
-                <label htmlFor="ctrl-bloom">Soft Bloom</label>
-                <span className={styles.ctrlVal}>{tuningUI.bloomStrength.toFixed(2)}</span>
-              </div>
-              <input
-                id="ctrl-bloom"
-                type="range"
-                min="0.00"
-                max="0.75"
-                step="0.02"
-                value={tuningUI.bloomStrength}
-                onChange={(e) => updateTuning('bloomStrength', Number(e.target.value))}
-              />
-            </div>
-            <div className={styles.ctrlRow}>
-              <div className={styles.ctrlHead}>
-                <label htmlFor="ctrl-attract">Cursor Attraction</label>
-                <span className={styles.ctrlVal}>{tuningUI.cursorAttract.toFixed(1)}×</span>
-              </div>
-              <input
-                id="ctrl-attract"
-                type="range"
-                min="0.0"
-                max="1.8"
-                step="0.1"
-                value={tuningUI.cursorAttract}
-                onChange={(e) => updateTuning('cursorAttract', Number(e.target.value))}
-              />
-            </div>
-            <label className={styles.ctrlCheck} htmlFor="ctrl-orbit">
-              <span>Auto-Orbit Camera</span>
-              <input
-                id="ctrl-orbit"
-                type="checkbox"
-                checked={tuningUI.autoOrbit}
-                onChange={(e) => updateTuning('autoOrbit', e.target.checked)}
-              />
-            </label>
-          </aside>
-        )}
-
-        {/* BELOW-THE-FOLD SENIOR PLATFORM & DEVOPS SECTIONS */}
-        <div className={styles.belowFold}>
-          {/* 1. MEASURED PRODUCTION IMPACT */}
-          <section id="impact" className={styles.band}>
-            <div className={styles.bandHead}>
-              <h2>Measured Production Impact</h2>
-              <p>
-                Baseline-to-after reliability, velocity, security, and FinOps outcomes delivered
-                across enterprise mobility, fintech, travel, and automotive platforms.
-              </p>
-            </div>
-
-            <div className={styles.kpiStrip}>
-              <div className={styles.kpiCell}>
-                <div className={`${styles.kpiNum} ${styles.kpiAccent}`}>0s</div>
-                <div className={styles.kpiLabel}>
-                  ConfigMap rollout outage across production toll workloads (down from 15s)
-                </div>
-              </div>
-              <div className={styles.kpiCell}>
-                <div className={styles.kpiNum}>−89%</div>
-                <div className={styles.kpiLabel}>
-                  Release gate wait across pan-European toll &amp; mobility GitOps delivery
-                </div>
-              </div>
-              <div className={styles.kpiCell}>
-                <div className={`${styles.kpiNum} ${styles.kpiAmber}`}>−100%</div>
-                <div className={styles.kpiLabel}>
-                  Critical CVEs &amp; public storage exposure eliminated fleet-wide
-                </div>
-              </div>
-              <div className={styles.kpiCell}>
-                <div className={styles.kpiNum}>−82%</div>
-                <div className={styles.kpiLabel}>
-                  Monthly Kubernetes spend via self-managed GitOps migration
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <Link href="/experiences/dkv-mobility-platform-devops" className={styles.ledgerRow}>
-                <div className={`${styles.ledgerVal} ${styles.ledgerLavender}`}>−89% wait</div>
-                <div>
-                  <h3>Pan-European Toll &amp; Mobility Platform · DKV Mobility</h3>
-                  <p>
-                    Operating high-traffic AKS infrastructure supporting DKV Mobility&apos;s
-                    European toll &amp; mobility ecosystem (430,000+ active B2B customers across
-                    50+ countries and 15+ toll domains). Cut manual release gates by 83% and wait
-                    time by 89% (~279 wait-hrs/yr saved), eliminated 15s ConfigMap rollout outages,
-                    closed 100% of public storage exposure via Terraform Private Endpoints, and
-                    built an AI-assisted patching workflow clearing 100% of Critical CVEs.
-                  </p>
-                </div>
-                <div className={styles.ledgerMeta}>
-                  AKS · ArgoCD · Snyk
-                  <br />
-                  Terraform · Private Endpoints
-                  <br />
-                  Key Vault ESO · AI Automation
-                </div>
-              </Link>
-
-              <Link href="/projects/fintech-platform" className={styles.ledgerRow}>
-                <div className={`${styles.ledgerVal} ${styles.ledgerAmber}`}>−98% CVEs</div>
-                <div>
-                  <h3>Fintech DevSecOps &amp; Self-Hosted Observability · CloudCops</h3>
-                  <p>
-                    Engineered defense-in-depth Kubernetes security for a banking-sector B2C
-                    platform using Trivy CI gates, Pod Security Standards, and CrowdSec WAF (−98%
-                    active CVEs) while reducing observability spend by 90% via self-hosted
-                    Prometheus, Grafana, and Loki.
-                  </p>
-                </div>
-                <div className={styles.ledgerMeta}>
-                  DevSecOps · Trivy · PSS
-                  <br />
-                  CrowdSec WAF
-                  <br />
-                  Prometheus · Grafana · Loki
-                </div>
-              </Link>
-
-              <Link href="/projects/travel-platform" className={styles.ledgerRow}>
-                <div className={styles.ledgerVal}>−82% cost</div>
-                <div>
-                  <h3>Self-Managed Kubernetes Cloud Migration · CloudCops</h3>
-                  <p>
-                    Migrated a B2B/B2C Dubai travel platform off managed AKS onto hardened
-                    self-managed Kubernetes with ArgoCD GitOps, zero-downtime NGINX Ingress to
-                    Traefik Gateway API cutover, and automated per-PR preview environments.
-                  </p>
-                </div>
-                <div className={styles.ledgerMeta}>
-                  Kubernetes · ArgoCD
-                  <br />
-                  Traefik Gateway API
-                  <br />
-                  FinOps · Ephemeral PRs
-                </div>
-              </Link>
-
-              <Link href="/projects/azure-automation" className={styles.ledgerRow}>
-                <div className={styles.ledgerVal}>1–2d → 1h</div>
-                <div>
-                  <h3>Automotive Embedded CI/CD &amp; Enterprise Azure IaC · SEA:ME &amp; CloudCops</h3>
-                  <p>
-                    Built containerized ARM cross-compilation pipelines for Volkswagen-sponsored
-                    SEA:ME cutting first-build onboarding from 1–2 days to 1–2 hours; automated
-                    Azure App Registrations with Terraform modules &amp; Jira workflows cutting
-                    provisioning lead time by 85%.
-                  </p>
-                </div>
-                <div className={styles.ledgerMeta}>
-                  ARM Cross-Compile · Docker
-                  <br />
-                  Azure IaC · Terraform
-                  <br />
-                  GitHub Actions · Jira
-                </div>
-              </Link>
-            </div>
-          </section>
-
-          {/* 2. ENGINEERING JOURNEY */}
-          <section id="journey" className={styles.band}>
-            <div className={styles.bandHead}>
-              <h2>Engineering Journey</h2>
-              <p>
-                From 5 years of military IT &amp; security operations in Korea to École 42,
-                Volkswagen automotive systems, and enterprise Kubernetes platforms in Germany.
-              </p>
-            </div>
-
-            <div className={styles.journeyList}>
-              {experiences.map((exp, idx) => (
-                <article
-                  key={exp.id}
-                  className={`${styles.journeyItem} ${idx === 0 ? styles.journeyCurrent : ''}`}
-                >
-                  <span className={styles.journeyNode} aria-hidden="true" />
-                  <div className={styles.journeyPeriod}>
-                    {exp.period}
-                    <span className={styles.journeyLoc}>{exp.location}</span>
-                  </div>
-                  <div>
-                    <Link href={`/experiences/${exp.id}`} className={styles.journeyOrgLink}>
-                      {exp.organization}
-                    </Link>
-                    <div className={styles.journeyRole}>{exp.role}</div>
-                    <p className={styles.journeyDesc}>{exp.description}</p>
-                  </div>
-                  <div className={styles.journeyTags}>
-                    {exp.tags.slice(0, 3).join(' · ')}
-                    {exp.tags.length > 3 && (
-                      <>
-                        <br />
-                        {exp.tags.slice(3, 6).join(' · ')}
-                      </>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          {/* 3. PLATFORM ARCHITECTURE STACK */}
-          <section className={`${styles.band} ${styles.bandCompactTop}`}>
-            <div className={styles.bandHead}>
-              <h2>Platform Architecture Stack</h2>
-              <p>
-                Production-proven tooling across cloud infrastructure, Kubernetes delivery,
-                zero-trust security enforcement, and observability.
-              </p>
-            </div>
-
-            <div className={styles.stackMatrix}>
-              <div className={styles.stackRow}>
-                <div className={styles.stackCat}>Orchestration &amp; GitOps</div>
-                <div className={styles.stackItems}>
-                  Kubernetes (AKS · Self-Managed · K3s) · ArgoCD · Helm · Traefik Gateway API ·
-                  Zero-Downtime Rollouts
-                </div>
-              </div>
-              <div className={styles.stackRow}>
-                <div className={styles.stackCat}>Cloud &amp; Infrastructure as Code</div>
-                <div className={styles.stackItems}>
-                  Microsoft Azure · AWS · Terraform · Private Endpoints · GitHub Actions · Azure
-                  DevOps · Docker / ARM
-                </div>
-              </div>
-              <div className={styles.stackRow}>
-                <div className={styles.stackCat}>Security &amp; Zero-Trust</div>
-                <div className={styles.stackItems}>
-                  Key Vault External Secrets (ESO) · Pod Security Standards · Snyk · Trivy ·
-                  CrowdSec WAF · Supply Chain Security
-                </div>
-              </div>
-              <div className={styles.stackRow}>
-                <div className={styles.stackCat}>Observability &amp; AI Operations</div>
-                <div className={styles.stackItems}>
-                  Prometheus · Grafana · Loki · Grafana Alloy · CoreDNS Forensics · AI-Assisted
-                  Fleet Remediation · AI Security
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 4. CREDENTIALS (DIRECT CREDLY / MICROSOFT VERIFICATION) & TECHNICAL WRITING */}
-          <section id="credentials" className={styles.band}>
-            <div className={styles.bandHead}>
-              <h2>Credentials &amp; Technical Writing</h2>
-              <p>
-                Verified cloud &amp; Kubernetes certifications, graduate cybersecurity studies at
-                Aston University, and {totalArticleCount} published engineering guides.
-              </p>
-            </div>
-
-            <div className={styles.split}>
-              <div>
-                <h3 className={styles.colHeading}>Certifications &amp; Education</h3>
-                <p className={styles.colSub}>
-                  Click any certification to verify directly on Credly or Microsoft Learn
-                </p>
-                <ul className={styles.cleanList}>
-                  <li>
-                    <div className={styles.listRow}>
-                      <span>M.Sc. Cybersecurity — Aston University, Birmingham</span>
-                      <span className={`${styles.listMeta} ${styles.metaAmber}`}>
-                        Jan 2026 – Jan 2028
-                      </span>
-                    </div>
-                  </li>
-                  {certifications.map((cert, idx) => (
-                    <li key={cert.id}>
-                      {cert.verificationUrl ? (
-                        <a
-                          href={cert.verificationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.listRow}
-                        >
-                          <span>{cert.name}</span>
-                          <span
-                            className={`${styles.listMeta} ${
-                              idx === 0
-                                ? styles.metaLavender
-                                : cert.id.includes('porsche')
-                                  ? styles.metaAmber
-                                  : ''
-                            }`}
-                          >
-                            {getVerifyBadgeLabel(cert)}
-                          </span>
-                        </a>
-                      ) : (
-                        <Link href={`/certifications/${cert.id}`} className={styles.listRow}>
-                          <span>{cert.name}</span>
-                          <span className={styles.listMeta}>{cert.level}</span>
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/certifications" className={styles.sectionMoreLink}>
-                  View credential notes &amp; details →
-                </Link>
-              </div>
-
-              <div id="writing">
-                <h3 className={styles.colHeading}>
-                  Selected Engineering Articles ({totalArticleCount})
-                </h3>
-                <p className={styles.colSub}>
-                  Deep-dive production postmortems, migrations &amp; hardening guides
-                </p>
-                <ul className={styles.cleanList}>
-                  {articles.map((article) => (
-                    <li key={article.slug}>
-                      <Link href={`/articles/${article.slug}`} className={styles.listRow}>
-                        <span>{article.title}</span>
-                        <span className={styles.listMeta}>
-                          {article.tags[0] || article.readTime} ↗
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/articles" className={styles.sectionMoreLink}>
-                  Read all {totalArticleCount} articles →
-                </Link>
-              </div>
-            </div>
-          </section>
-
-          <footer className={styles.homeFooter}>
-            <span>Sejoon Kim · Platform &amp; DevOps Engineer · Germany</span>
-            <div className={styles.homeFooterLinks}>
-              <Link href="/projects">Projects</Link>
-              <Link href="/articles">Articles</Link>
-              <Link href="/github">GitHub</Link>
-              <a href="https://github.com/sejoonkimmm" target="_blank" rel="noopener noreferrer">
-                github.com/sejoonkimmm
-              </a>
-              <a href="https://linkedin.com/in/sejokimde" target="_blank" rel="noopener noreferrer">
-                LinkedIn
-              </a>
-              <a href="mailto:skim.devops@gmail.com">skim.devops@gmail.com</a>
-            </div>
-          </footer>
+    <div className={styles.page}>
+      {/* COMPACT IDENTITY STRIP */}
+      <section className={styles.heroStrip} id="sketches">
+        <div className={styles.heroId}>
+          <h1 className={styles.heroName}>Sejoon Kim</h1>
+          <span className={styles.heroRole}>
+            Platform &amp; DevOps Engineer · M.Sc. Cybersecurity (AI Security)
+          </span>
         </div>
-      </div>
-    </>
+        <div className={styles.heroMetrics}>
+          <span className={`${styles.mChip} ${styles.chipMint}`}>
+            <b>-82%</b> K8s spend
+          </span>
+          <span className={`${styles.mChip} ${styles.chipLav}`}>
+            <b>-100%</b> Crit CVEs
+          </span>
+          <span className={`${styles.mChip} ${styles.chipAmb}`}>
+            <b>15s → 0s</b> rollout
+          </span>
+        </div>
+      </section>
+
+      {/* LIVE 3D PBR PEN + RAZOR-SHARP VECTOR ARCHITECTURE SKETCHBOOK */}
+      <section className={styles.sketchSection} aria-label="Interactive architecture sketchbook">
+        <SketchbookStage activeKey={activeDiagram} onSelectKey={setActiveDiagram} />
+      </section>
+
+      {/* MEASURED IMPACT & KPI LEDGER */}
+      <section className={styles.block} id="impact">
+        <div className={styles.secHead}>
+          <h2 className={styles.secTitle}>Shipped KPIs</h2>
+          <span className={styles.secSub}>baseline → after production outcomes</span>
+        </div>
+
+        <div className={styles.numbersGrid}>
+          <div className={styles.numSlip}>
+            <div className={`${styles.numBig} ${styles.toneMint}`}>-82%</div>
+            <div className={styles.numTitle}>Monthly K8s infra cost</div>
+            <div className={styles.numNote}>Azure AKS → Hetzner kubeadm HA · ~5m PG cutover</div>
+          </div>
+          <div className={styles.numSlip}>
+            <div className={`${styles.numBig} ${styles.toneLavender}`}>-100%</div>
+            <div className={styles.numTitle}>Critical CVEs &amp; public storage</div>
+            <div className={styles.numNote}>AI patching (-89.5% High) · Private Endpoints</div>
+          </div>
+          <div className={styles.numSlip}>
+            <div className={`${styles.numBig} ${styles.toneAmber}`}>15s → 0s</div>
+            <div className={styles.numTitle}>Zero-downtime rollouts</div>
+            <div className={styles.numNote}>-83% manual ArgoCD gates · ~279 hrs/yr saved</div>
+          </div>
+          <div className={styles.numSlip}>
+            <div className={`${styles.numBig} ${styles.toneCobalt}`}>-98%</div>
+            <div className={styles.numTitle}>Active banking CVEs</div>
+            <div className={styles.numNote}>150+ → &lt;5 via Trivy · -90% monitoring spend</div>
+          </div>
+        </div>
+
+        <div className={styles.kpiLedger}>
+          {KPI_LEDGER.map((row) => (
+            <div key={row.scope} className={styles.kpiRow}>
+              <div
+                className={`${styles.kpiMetric} ${
+                  row.tone === 'mint'
+                    ? styles.toneMint
+                    : row.tone === 'lavender'
+                      ? styles.toneLavender
+                      : row.tone === 'amber'
+                        ? styles.toneAmber
+                        : styles.toneCobalt
+                }`}
+              >
+                {row.metric}
+              </div>
+              <div className={styles.kpiScope}>{row.scope}</div>
+              <div className={styles.kpiSummary}>{row.summary}</div>
+              <div className={styles.rowActions}>
+                {row.sketch && (
+                  <button
+                    type="button"
+                    className={styles.sketchPill}
+                    onClick={() => jumpToSketch(row.sketch!)}
+                  >
+                    Sketch ↑
+                  </button>
+                )}
+                <Link href={row.href} className={styles.detailPill}>
+                  Details →
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ENGINEERING JOURNEY (Links directly to full per-role KPI pages!) */}
+      <section className={styles.block} id="journey">
+        <div className={styles.secHead}>
+          <h2 className={styles.secTitle}>Journey</h2>
+          <span className={styles.secSub}>
+            Korea → Wolfsburg → Bielefeld → Düsseldorf · click any role for full KPIs
+          </span>
+        </div>
+
+        <div className={styles.ledger}>
+          {experiences.map((exp) => {
+            const sketchInfo = EXP_SKETCH_MAP[exp.id];
+            return (
+              <div key={exp.id} className={styles.ledgerRow}>
+                <div className={styles.lTime}>
+                  {exp.period}
+                  <span className={styles.lLoc}>{exp.location}</span>
+                </div>
+                <div>
+                  <Link href={`/experiences/${exp.id}`} className={styles.lOrg}>
+                    {exp.organization}
+                  </Link>
+                  <div className={styles.lRole}>{exp.role}</div>
+                </div>
+                <div className={styles.lShip}>{exp.description}</div>
+                <div className={styles.rowActions}>
+                  {sketchInfo && (
+                    <button
+                      type="button"
+                      className={styles.sketchPill}
+                      onClick={() => jumpToSketch(sketchInfo.key)}
+                    >
+                      {sketchInfo.label}
+                    </button>
+                  )}
+                  <Link href={`/experiences/${exp.id}`} className={styles.detailPill}>
+                    KPIs →
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* CREDENTIALS & M.SC. */}
+      <section className={styles.block} id="credentials">
+        <div className={styles.secHead}>
+          <h2 className={styles.secTitle}>Credentials</h2>
+          <Link href="/certifications" className={styles.secMore}>
+            All credentials &amp; notes →
+          </Link>
+        </div>
+
+        <div className={styles.credStrip}>
+          <div className={`${styles.credBox} ${styles.credMsc}`}>
+            <div>
+              <div className={styles.cKicker}>Aston University · Jan 2026 – Jan 2028</div>
+              <div className={styles.cTitle}>M.Sc. Cybersecurity (AI Security)</div>
+            </div>
+            <div className={`${styles.cFoot} ${styles.toneLavender}`}>
+              Birmingham · thesis brewing
+            </div>
+          </div>
+
+          {certifications.map((cert) =>
+            cert.verificationUrl ? (
+              <a
+                key={cert.id}
+                href={cert.verificationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.credBox}
+              >
+                <div>
+                  <div className={styles.cKicker}>{cert.credentialId || cert.provider}</div>
+                  <div className={styles.cTitle}>{cert.name}</div>
+                </div>
+                <div className={styles.cFoot}>{getVerifyLabel(cert)}</div>
+              </a>
+            ) : (
+              <Link key={cert.id} href={`/certifications/${cert.id}`} className={styles.credBox}>
+                <div>
+                  <div className={styles.cKicker}>{cert.provider}</div>
+                  <div className={styles.cTitle}>{cert.name}</div>
+                </div>
+                <div className={styles.cFoot}>Notes →</div>
+              </Link>
+            ),
+          )}
+        </div>
+      </section>
+
+      {/* ENGINEERING ARTICLES (23) */}
+      <section className={styles.block} id="writing">
+        <div className={styles.secHead}>
+          <h2 className={styles.secTitle}>Articles ({totalArticleCount})</h2>
+          <Link href="/articles" className={styles.secMore}>
+            Read all {totalArticleCount} articles →
+          </Link>
+        </div>
+
+        <div className={styles.articleList}>
+          {articles.map((article) => (
+            <Link key={article.slug} href={`/articles/${article.slug}`} className={styles.articleRow}>
+              <span className={styles.articleTitle}>{article.title}</span>
+              <span className={styles.articleMeta}>
+                {article.tags[0] || 'Engineering'} · {article.readTime} ↗
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* COMPACT CONTACT STRIP */}
+      <section className={styles.block} id="contact">
+        <div className={styles.contactRow}>
+          <pre className={styles.contactYaml}>
+            <span className={styles.yk}>role:</span>     <span className={styles.yv}>Platform &amp; DevOps Engineer</span>
+            {'\n'}
+            <span className={styles.yk}>status:</span>   <span className={styles.yv}>DKV Mobility</span>
+            {'\n'}
+            <span className={styles.yk}>location:</span> <span className={styles.yv}>Düsseldorf, Germany</span>
+            {'\n'}
+            <span className={styles.yk}>study:</span>    <span className={styles.yv}>M.Sc. Cybersecurity @ Aston University</span>
+          </pre>
+
+          <div className={styles.contactBtns}>
+            <a
+              className={`${styles.cBtn} ${styles.cBtnDark}`}
+              href="https://github.com/sejoonkimmm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub ↗
+            </a>
+            <a
+              className={styles.cBtn}
+              href="https://linkedin.com/in/sejokimde"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn ↗
+            </a>
+            <a className={styles.cBtn} href="mailto:skim.devops@gmail.com">
+              skim.devops@gmail.com
+            </a>
+            <Link className={styles.cBtn} href="/contact">
+              Contact page →
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 

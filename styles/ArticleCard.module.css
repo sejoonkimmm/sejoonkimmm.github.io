@@ -1,22 +1,23 @@
 .container {
   display: flex;
   flex-direction: column;
-  background: var(--article-bg);
-  border-radius: var(--card-radius);
+  background: #ffffff;
+  border-radius: 10px;
   overflow: hidden;
   text-decoration: none;
   color: var(--text-primary);
-  transition: all var(--transition-base);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   height: 100%;
   position: relative;
-  border: 1px solid var(--border-subtle);
-  border-left: 3px solid transparent;
+  border: 1.5px solid var(--border-default);
+  box-shadow: 3px 4px 0 rgba(20, 24, 36, 0.05);
   font-family: var(--font-body);
 }
 
 .container:hover {
-  border-left-color: var(--accent-color);
-  transform: scale(1.01);
+  border-color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0 var(--accent-lavender-hl);
 }
 
 .imageWrapper {
@@ -39,18 +40,17 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--text-primary);
   padding: 4px 10px;
   border-radius: 20px;
+  font-family: var(--font-hand);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 5px;
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1.3px solid var(--text-primary);
   z-index: 10;
 }
 
@@ -63,11 +63,11 @@
 }
 
 .title {
-  color: var(--accent-color);
+  color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 1rem;
-  line-height: 1.4;
-  font-weight: 700;
+  font-size: 1.18rem;
+  line-height: 1.35;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -103,12 +103,14 @@
 }
 
 .tag {
-  background: var(--accent-secondary);
-  color: var(--article-bg);
-  padding: 0.25rem 0.5rem;
-  border-radius: 12px;
-  font-size: 0.7rem;
-  font-weight: 600;
+  background: var(--accent-lavender-hl);
+  color: #422b96;
+  border: 1px solid rgba(107, 77, 230, 0.2);
+  padding: 0.22rem 0.6rem;
+  border-radius: 99px;
+  font-family: var(--font-hand);
+  font-size: 0.74rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 

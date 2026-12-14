@@ -1,6 +1,6 @@
 import type { AppProps } from 'next/app';
 import { useRouter } from 'next/router';
-import { Inter, JetBrains_Mono, Instrument_Sans, Space_Grotesk } from 'next/font/google';
+import { Architects_Daughter, DM_Sans, IBM_Plex_Mono, Newsreader } from 'next/font/google';
 
 import Layout from '@/components/Layout';
 import Head from '@/components/Head';
@@ -10,10 +10,34 @@ import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import '@/styles/themes.css';
 
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space', display: 'swap' });
-const instrumentSans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
+const architectsDaughter = Architects_Daughter({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-hand-face',
+  display: 'swap',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-editorial',
+  display: 'swap',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+});
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -22,7 +46,7 @@ function MyApp({ Component, pageProps }: AppProps) {
 
   return (
     <div
-      className={`font-root ${spaceGrotesk.variable} ${instrumentSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`font-root ${architectsDaughter.variable} ${newsreader.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}
     >
       <Head
         title={pageProps.title ? `Sejoon Kim | ${pageProps.title}` : 'Sejoon Kim — Platform & DevOps Engineer'}

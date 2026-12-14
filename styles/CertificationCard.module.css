@@ -5,18 +5,19 @@
 }
 
 .container {
-  background: var(--surface-secondary);
-  border-radius: var(--card-radius);
+  background: #ffffff;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  transition: all var(--transition-base);
-  border: 1px solid var(--border-subtle);
+  box-shadow: 3px 4px 0 rgba(20, 24, 36, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  border: 1.5px solid var(--border-default);
   position: relative;
 }
 
 .container:hover {
-  border-color: var(--accent-color);
-  box-shadow: 0 0 20px rgba(var(--accent-color-rgb), 0.15);
+  border-color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0 var(--accent-lavender-hl);
 }
 
 .container.expired {

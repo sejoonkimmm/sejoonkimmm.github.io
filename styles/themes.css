@@ -1,62 +1,70 @@
 /* =============================================================================
-   60-30-10 Obsidian Gallery Theme
-   60% Pure Neutral Obsidian · 30% Crisp Chalk & Cool Slate · 10% Lavender/Champagne
+   White Architectural Sketchbook Theme (2B Graphite Pencil + Pastel Highlighters)
+   Crisp Cotton Dot-Grid Paper · Soft Graphite Ink · Pastel Lavender / Mint / Amber
    ============================================================================= */
 :root {
-  --obsidian: #06070a;
-  --main-bg: #06070a;
-  --bg-text: rgba(226, 232, 240, 0.06);
-  --text-color: #f3f4f6;
-  --accent-color: #b8a4f2;
-  --accent-color-rgb: 184, 164, 242;
-  --accent-secondary: #93c5e6;
-  --accent-champagne: #dec08f;
-  --accent-champagne-bright: #eee0c5;
+  --obsidian: #ffffff;
+  --main-bg: #ffffff;
+  --paper-dot: #dae0ea;
+  --bg-text: rgba(36, 40, 52, 0.045);
+  --text-color: #242834;
+
+  /* Drafting ink & pastel highlighter accents */
+  --accent-color: #6b4de6;
+  --accent-color-rgb: 107, 77, 230;
+  --accent-lavender-hl: rgba(186, 164, 255, 0.30);
+  --accent-secondary: #2e59c7;
+  --accent-mint: #0e805c;
+  --accent-mint-hl: rgba(110, 231, 183, 0.30);
+  --accent-champagne: #ae6908;
+  --accent-champagne-bright: #cf7d0a;
+  --accent-amber-hl: rgba(253, 211, 106, 0.38);
+  --accent-red: #c93b3b;
 
   /* Surfaces */
-  --surface-primary: #06070a;
-  --surface-secondary: #0d0f14;
-  --surface-elevated: #141720;
-  --article-bg: #0d0f14;
+  --surface-primary: #ffffff;
+  --surface-secondary: #ffffff;
+  --surface-elevated: #f8f9fc;
+  --article-bg: #ffffff;
 
-  /* Text hierarchy */
-  --text-primary: #f3f4f6;
-  --text-secondary: #959ca8;
-  --text-muted: #5d6470;
+  /* 2B / HB / 2H Graphite pencil text hierarchy */
+  --text-primary: #242834;
+  --text-secondary: #525a6e;
+  --text-muted: #848d9f;
 
-  /* Hairlines & borders */
-  --border-subtle: rgba(226, 232, 240, 0.10);
-  --border-default: rgba(226, 232, 240, 0.16);
-  --border-bright: rgba(226, 232, 240, 0.34);
+  /* Hairlines & graphite sketch borders */
+  --border-subtle: #e5eaf2;
+  --border-default: #cfd7e4;
+  --border-bright: #343a4a;
 
   /* Buttons & scrollbars */
-  --button-bg: #f1f3f5;
-  --button-text: #090b0f;
-  --scrollbar-track-bg: #06070a;
-  --scrollbar-thumb-bg: rgba(149, 156, 168, 0.28);
+  --button-bg: #242834;
+  --button-text: #ffffff;
+  --scrollbar-track-bg: #f6f8fb;
+  --scrollbar-thumb-bg: rgba(36, 40, 52, 0.20);
 
-  /* Legacy aliases kept for subpage module compatibility */
-  --titlebar-bg: #06070a;
-  --sidebar-bg: #06070a;
-  --sidebar-hover-bg: #141720;
-  --explorer-bg: #0d0f14;
-  --explorer-hover-bg: #141720;
-  --explorer-border: rgba(226, 232, 240, 0.10);
-  --tabs-bg: #06070a;
-  --tab-bg: #0d0f14;
-  --tab-active-bg: #141720;
-  --tab-border: rgba(226, 232, 240, 0.10);
-  --bottombar-bg: #06070a;
-  --bottombar-border: rgba(226, 232, 240, 0.10);
-  --bottombar-hover-bg: #141720;
+  /* Legacy aliases for subpage module compatibility */
+  --titlebar-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --sidebar-hover-bg: #f4f6fb;
+  --explorer-bg: #fafbfe;
+  --explorer-hover-bg: #f0f3fa;
+  --explorer-border: #e5eaf2;
+  --tabs-bg: #f8f9fc;
+  --tab-bg: #f4f6fb;
+  --tab-active-bg: #ffffff;
+  --tab-border: #cfd7e4;
+  --bottombar-bg: #fafbfe;
+  --bottombar-border: #e5eaf2;
+  --bottombar-hover-bg: #f0f3fa;
 
-  /* Syntax highlighting (muted gallery dark) */
-  --syntax-keyword: #c4b5fd;
-  --syntax-string: #93c5e6;
-  --syntax-comment: #646c7a;
-  --syntax-function: #e4dbff;
-  --syntax-variable: #dec08f;
-  --syntax-type: #93c5e6;
-  --syntax-number: #b8a4f2;
-  --syntax-operator: #cbd5e1;
+  /* Syntax highlighting (muted graphite + pastel drafting inks) */
+  --syntax-keyword: #6b4de6;
+  --syntax-string: #0e805c;
+  --syntax-comment: #848d9f;
+  --syntax-function: #2e59c7;
+  --syntax-variable: #ae6908;
+  --syntax-type: #2e59c7;
+  --syntax-number: #6b4de6;
+  --syntax-operator: #525a6e;
 }
