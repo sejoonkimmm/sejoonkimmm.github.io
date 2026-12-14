@@ -383,6 +383,11 @@
   display: block;
 }
 
+.penLayer {
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
 /* ============================================================
    2-PHASE CHOREOGRAPHY:
    During Phase 1 (.isDrawing), alive animations stay paused so

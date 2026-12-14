@@ -51,6 +51,7 @@ export default function CareerStorybook() {
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const sceneRootRef = useRef<SVGGElement | null>(null);
+  const penGroupRef = useRef<SVGGElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const turnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const calTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -120,11 +121,12 @@ export default function CareerStorybook() {
 
   // ==========================================================================
   // PHASE 1 -> PHASE 2 CHOREOGRAPHY:
-  // Ink strokes sketch themselves cleanly onto the paper in DOM order (no 2D pen),
-  // then wake up into stop-motion animation!
+  // Pen draws every SVG geometry stroke sequentially (with nib tracking the
+  // exact tip + slight velocity tilt), then lifts off and wakes up the scene!
   // ==========================================================================
   useEffect(() => {
     const root = sceneRootRef.current;
+    const penEl = penGroupRef.current;
     if (!root) return;
 
     const reduced =
@@ -145,6 +147,9 @@ export default function CareerStorybook() {
         el.style.removeProperty('fill-opacity');
         el.style.removeProperty('opacity');
         el.style.removeProperty('transition');
+      }
+      if (penEl) {
+        penEl.style.opacity = '0';
       }
     };
 
@@ -203,6 +208,7 @@ export default function CareerStorybook() {
 
     let idx = 0;
     let strokeElapsed = 0;
+    let prevPt = { x: 140, y: 180 };
     let rafId = 0;
     let lastNow = performance.now();
 
@@ -257,6 +263,28 @@ export default function CareerStorybook() {
         }
       }
 
+      if (idx < queue.length && queue[idx].type === 'stroke' && penEl) {
+        const current = queue[idx] as Extract<DrawItem, { type: 'stroke' }>;
+        try {
+          const localPt = current.el.getPointAtLength(Math.min(current.len, strokeElapsed));
+          const ctm = current.el.getCTM();
+          const rootCtm = root.getCTM();
+          let sx = localPt.x;
+          let sy = localPt.y;
+          if (ctm && rootCtm) {
+            const rel = rootCtm.inverse().multiply(ctm);
+            sx = rel.a * localPt.x + rel.c * localPt.y + rel.e;
+            sy = rel.b * localPt.x + rel.d * localPt.y + rel.f;
+          }
+          const vx = sx - prevPt.x;
+          const tilt = Math.max(-14, Math.min(14, vx * 0.9));
+          prevPt = { x: sx, y: sy };
+          penEl.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+        } catch {
+          // Keep last pen position if element transform is unavailable
+        }
+      }
+
       if (idx >= queue.length) {
         finishDrawing();
         return;
@@ -270,10 +298,14 @@ export default function CareerStorybook() {
 
     const beginDrawing = () => {
       lastNow = performance.now();
+      if (penEl) {
+        penEl.style.opacity = '1';
+      }
       rafId = requestAnimationFrame(tick);
     };
 
     if (startDrawDelayMs > 0) {
+      if (penEl) penEl.style.opacity = '0';
       startTimer = setTimeout(beginDrawing, startDrawDelayMs);
     } else {
       beginDrawing();
@@ -544,6 +576,18 @@ export default function CareerStorybook() {
               {chapter.id === 'seame' && <SeameGermanyScene boilFilterId={boilFilterId} />}
               {chapter.id === 'cloudcops' && <CloudCopsScene boilFilterId={boilFilterId} />}
               {chapter.id === 'dkv' && <DkvAstonScene boilFilterId={boilFilterId} />}
+            </g>
+
+            {/* Hand-drawn sketching pen nib overlay that tracks each ink stroke live */}
+            <g ref={penGroupRef} className={styles.penLayer} style={{ opacity: 0 }}>
+              <ellipse cx="14" cy="4" rx="10" ry="2.8" fill="rgba(20, 24, 36, 0.14)" />
+              <g transform="rotate(-38)">
+                <path d="M 0 0 L 11 -4.5 L 11 4.5 Z" fill="#141824" />
+                <path d="M 11 -4.5 L 26 -6.5 L 26 6.5 L 11 4.5 Z" fill="#ffffff" stroke="#141824" strokeWidth="1.8" />
+                <path d="M 26 -6.5 L 104 -7.5 L 104 7.5 L 26 6.5 Z" fill="#141824" stroke="#141824" strokeWidth="1.5" />
+                <path d="M 38 -6.5 L 44 -6.5 L 44 6.5 L 38 6.5 Z" fill="#ffffff" />
+                <path d="M 104 -7.5 L 112 -5.5 L 112 5.5 L 104 7.5 Z" fill="#6b4de6" />
+              </g>
             </g>
           </svg>
         </div>
