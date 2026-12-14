@@ -1,92 +1,118 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import {
-  VscFiles,
-  VscCode,
-  VscEdit,
-  VscVerified,
-  VscAccount,
-  VscSettings,
-  VscMail,
-} from 'react-icons/vsc';
-
-import Titlebar from '@/components/Titlebar';
-import Sidebar from '@/components/Sidebar';
-import Explorer from '@/components/Explorer';
-import Bottombar from '@/components/Bottombar';
-import Tabsbar from '@/components/Tabsbar';
 
 import styles from '@/styles/Layout.module.css';
-
-const mobileNavItems = [
-  { Icon: VscFiles, path: '/', label: 'Home' },
-  { Icon: VscCode, path: '/projects', label: 'Projects' },
-  { Icon: VscEdit, path: '/articles', label: 'Articles' },
-  { Icon: VscVerified, path: '/certifications', label: 'Certifications' },
-  { Icon: VscMail, path: '/contact', label: 'Contact' },
-  { Icon: VscAccount, path: '/about', label: 'About' },
-  { Icon: VscSettings, path: '/settings', label: 'Settings' },
-];
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
+const navLinks = [
+  { href: '/#impact', label: 'Impact', match: null },
+  { href: '/#journey', label: 'Journey', match: '/about' },
+  { href: '/projects', label: 'Projects', match: '/projects' },
+  { href: '/articles', label: 'Articles', match: '/articles' },
+  { href: '/certifications', label: 'Credentials', match: '/certifications' },
+  { href: '/contact', label: 'Contact', match: '/contact' },
+];
+
 const Layout = ({ children }: LayoutProps) => {
-  // set scroll to top of main content on url pathname change
   const router = useRouter();
-  const [transitioning, setTransitioning] = useState(false);
+  const isHome = router.pathname === '/';
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const main = document.getElementById('main-editor');
-    if (main) {
-      main.scrollTop = 0;
+    setMenuOpen(false);
+    if (!router.asPath.includes('#')) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
-  }, [router.pathname]);
-
-  useEffect(() => {
-    const handleStart = () => setTransitioning(true);
-    const handleComplete = () => setTransitioning(false);
-
-    router.events.on('routeChangeStart', handleStart);
-    router.events.on('routeChangeComplete', handleComplete);
-    router.events.on('routeChangeError', handleComplete);
-
-    return () => {
-      router.events.off('routeChangeStart', handleStart);
-      router.events.off('routeChangeComplete', handleComplete);
-      router.events.off('routeChangeError', handleComplete);
-    };
-  }, [router]);
+  }, [router.asPath]);
 
   return (
     <div className={styles.app}>
-      <Titlebar />
-      <div className={styles.main}>
-        <Sidebar />
-        <Explorer />
-        <div className={styles.editorColumn}>
-          <Tabsbar />
-          <main id="main-editor" className={`${styles.content} ${transitioning ? styles.transitioning : ''}`}>
-            {children}
-          </main>
-        </div>
-      </div>
-      <Bottombar />
-      <nav className={styles.mobileNav} aria-label="Mobile navigation">
-        {mobileNavItems.map(({ Icon, path, label }) => (
-          <Link
-            key={path}
-            href={path}
-            aria-label={label}
-            title={label}
-            className={router.pathname === path ? styles.mobileNavActive : styles.mobileNavItem}
+      <header className={`${styles.topbar} ${isHome ? styles.topbarHome : ''}`}>
+        <Link href="/" className={styles.brand}>
+          <span className={styles.brandDot} id="global-brand-dot" />
+          <span>Sejoon Kim</span>
+        </Link>
+
+        <nav aria-label="Primary navigation">
+          <ul className={styles.topNav}>
+            {navLinks.map((item) => {
+              const active =
+                item.match !== null &&
+                (router.pathname === item.match || router.pathname.startsWith(`${item.match}/`));
+              return (
+                <li key={item.href}>
+                  <Link href={item.href} className={active ? styles.navActive : undefined}>
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className={styles.navRight}>
+          <a
+            href="/resume/sejoon-kim-devops-cv.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.ghostPill}
           >
-            <Icon />
-          </Link>
-        ))}
-      </nav>
+            Download CV
+          </a>
+          <button
+            type="button"
+            className={styles.menuBtn}
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <nav className={styles.mobileDrawer} aria-label="Mobile navigation">
+          {navLinks.map((item) => (
+            <Link key={item.href} href={item.href} className={styles.mobileLink}>
+              {item.label}
+            </Link>
+          ))}
+          <a
+            href="/resume/sejoon-kim-devops-cv.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.mobileLink}
+          >
+            Download CV ↗
+          </a>
+        </nav>
+      )}
+
+      <main className={isHome ? styles.homeMain : styles.subpageMain}>
+        {children}
+      </main>
+
+      {!isHome && (
+        <footer className={styles.footer}>
+          <span>Sejoon Kim · Platform &amp; DevOps Engineer · Germany</span>
+          <div className={styles.footerLinks}>
+            <Link href="/about">About</Link>
+            <Link href="/github">GitHub</Link>
+            <a href="https://github.com/sejoonkimmm" target="_blank" rel="noopener noreferrer">
+              github.com/sejoonkimmm
+            </a>
+            <a href="https://linkedin.com/in/sejokimde" target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href="mailto:skim.devops@gmail.com">skim.devops@gmail.com</a>
+          </div>
+        </footer>
+      )}
     </div>
   );
 };

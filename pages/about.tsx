@@ -1,6 +1,5 @@
 import { VscCloudDownload } from 'react-icons/vsc';
 
-import TypeWriter from '@/components/TypeWriter';
 import ExperienceCard from '@/components/ExperienceCard';
 import { experiences } from '@/data/experiences';
 import styles from '@/styles/AboutPage.module.css';
@@ -11,17 +10,7 @@ const AboutPage = () => {
       <div className={styles.content}>
         <h1 className={styles.title}>Sejoon Kim</h1>
         <div className={styles.subtitle}>
-          <TypeWriter
-            texts={[
-              "DevOps Engineer",
-              "Site Reliability Engineer",
-              "Platform Engineer",
-              "Cloud Engineer"
-            ]}
-            typingSpeed={80}
-            deletingSpeed={40}
-            pauseDuration={2000}
-          />
+          Platform &amp; DevOps Engineer · M.Sc. Cybersecurity (Aston University)
         </div>
 
         <a
@@ -36,27 +25,33 @@ const AboutPage = () => {
         <div className={styles.aboutContent}>
           <section className={styles.section}>
             <p className={styles.paragraph}>
-              Guten tag! I&apos;m a DevOps engineer based in Germany.
+              Platform &amp; DevOps Engineer based in Germany, focused on zero-downtime Kubernetes
+              operations, GitOps fleet standardization, cloud infrastructure automation, and
+              zero-trust security engineering.
             </p>
             <p className={styles.paragraph}>
-              I&apos;m focused on DevOps Engineering
+              Currently pursuing an <span className={styles.highlight}>M.Sc. in Cybersecurity</span>{' '}
+              at <span className={styles.highlight}>Aston University, Birmingham</span> (January
+              2026 — January 2028) with a focus on AI Security.
             </p>
           </section>
 
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Current Role</h2>
             <p className={styles.paragraph}>
-              Currently at <span className={styles.highlight}>CloudCops</span> as
-              DevOps Engineer
+              Currently at <span className={styles.highlight}>DKV Mobility</span> as{' '}
+              <span className={styles.highlight}>Platform &amp; DevOps Engineer</span> (September
+              2026 — Present).
             </p>
             <p className={styles.paragraph}>
-              Currently participating in B2C service projects as a DevOps engineer,
-              implementing GitOps deployment methods using ArgoCD in Kubernetes environments.
+              Operating and hardening 56 microservices (170 ArgoCD applications) on AKS — driving
+              zero-downtime rollout engineering, Terraform Private Endpoint network isolation, Key
+              Vault External Secrets migration, and AI-assisted CVE remediation.
             </p>
           </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>My Journey</h2>
+            <h2 className={styles.sectionTitle}>Engineering Journey</h2>
             <div className={styles.experiencesGrid}>
               {experiences.map((experience) => (
                 <ExperienceCard key={experience.id} experience={experience} />
