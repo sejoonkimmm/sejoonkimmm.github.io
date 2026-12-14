@@ -36,9 +36,11 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
   const [doodleColor, setDoodleColor] = useState<string>(DOODLE_COLORS[0]);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
-  const [statusText, setStatusText] = useState('Sketching...');
+  const [statusText, setStatusText] = useState('Scroll down to sketch');
   const [flipping, setFlipping] = useState(false);
+  const [hasEnteredView, setHasEnteredView] = useState(false);
 
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const penHostRef = useRef<HTMLDivElement | null>(null);
   const doodleCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -49,6 +51,7 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
   const doodleModeRef = useRef(doodleMode);
   const activeKeyRef = useRef(activeKey);
   const onSelectKeyRef = useRef(onSelectKey);
+  const inViewRef = useRef(false);
 
   // Audio synthesizer refs (optional subtle pencil-on-paper scratch)
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -112,11 +115,11 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
 
   const scheduleAutoFlip = useCallback(() => {
     if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
-    if (!autoFlipRef.current || doodleModeRef.current) return;
+    if (!autoFlipRef.current || doodleModeRef.current || !inViewRef.current) return;
     const idx = SKETCH_DIAGRAMS.findIndex((d) => d.key === activeKeyRef.current);
     const nextKey = SKETCH_DIAGRAMS[(idx + 1) % SKETCH_DIAGRAMS.length].key;
     autoTimerRef.current = setTimeout(() => {
-      if (autoFlipRef.current && !doodleModeRef.current) {
+      if (autoFlipRef.current && !doodleModeRef.current && inViewRef.current) {
         onSelectKeyRef.current(nextKey);
       }
     }, 5200);
@@ -312,6 +315,13 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
+      // Pause 3D pen & stroke playback while off-screen so it never competes with the Hero flipbook
+      if (!inViewRef.current) {
+        setScratch(0);
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
       const phase = phaseRef.current;
       const item = activeItemRef.current;
       const sp = DRAW_SPEED;
@@ -401,11 +411,40 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
     };
   }, [advanceToNextPath, setScratch]);
 
-  // Rebuild diagram whenever activeKey changes
+  // Only start 3D pen drawing & auto-flip once the Architecture Sketchbook enters the viewport
   useEffect(() => {
+    const el = shellRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      inViewRef.current = true;
+      setHasEnteredView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = !!entries[0]?.isIntersecting;
+        inViewRef.current = visible;
+        if (visible) {
+          setHasEnteredView(true);
+          if (phaseRef.current === 'parked' && autoFlipRef.current && !doodleModeRef.current) {
+            scheduleAutoFlip();
+          }
+        } else {
+          setScratch(0);
+          if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [scheduleAutoFlip, setScratch]);
+
+  // Rebuild diagram once visible or whenever activeKey changes
+  useEffect(() => {
+    if (!hasEnteredView) return;
     clearDoodle();
     buildDiagram(activeKey);
-  }, [activeKey, buildDiagram, clearDoodle]);
+  }, [activeKey, hasEnteredView, buildDiagram, clearDoodle]);
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -500,7 +539,7 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
   const currentSpec = SKETCH_BY_KEY[activeKey];
 
   return (
-    <div className={styles.shell}>
+    <div ref={shellRef} className={styles.shell}>
       <div className={styles.tabs} role="tablist" aria-label="Production architecture sketches">
         {SKETCH_DIAGRAMS.map((d) => {
           const isAct = d.key === activeKey;

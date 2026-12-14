@@ -120,8 +120,8 @@ export default function HomePage({
 
   return (
     <div className={styles.page}>
-      {/* COMPACT IDENTITY STRIP */}
-      <section className={styles.heroStrip} id="sketches">
+      {/* COMPACT IDENTITY STRIP + HERO CAREER JOURNEY FLIPBOOK */}
+      <section className={styles.heroStrip} id="story">
         <div className={styles.heroId}>
           <h1 className={styles.heroName}>Sejoon Kim</h1>
           <span className={styles.heroRole}>
@@ -129,12 +129,20 @@ export default function HomePage({
           </span>
         </div>
         <span className={styles.heroCaption}>
-          Interactive architecture notes · click any tab to redraw
+          2017 → 2026 · Korea to Germany career sketchbook
         </span>
       </section>
 
+      <section className={styles.sketchSection} aria-label="Interactive career journey sketchbook">
+        <CareerStorybook />
+      </section>
+
       {/* LIVE 3D PBR PEN + RAZOR-SHARP VECTOR ARCHITECTURE SKETCHBOOK */}
-      <section className={styles.sketchSection} aria-label="Interactive architecture sketchbook">
+      <section className={styles.block} id="sketches" aria-label="Interactive architecture sketchbook">
+        <div className={styles.secHead}>
+          <h2 className={styles.secTitle}>Production Architectures</h2>
+          <span className={styles.secSub}>3D drafting pen · click any tab to redraw</span>
+        </div>
         <SketchbookStage activeKey={activeDiagram} onSelectKey={setActiveDiagram} />
       </section>
 
@@ -182,16 +190,14 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* ENGINEERING JOURNEY (Flipbook Story + per-role KPI ledger) */}
+      {/* ENGINEERING JOURNEY (Per-role KPI ledger) */}
       <section className={styles.block} id="journey">
         <div className={styles.secHead}>
-          <h2 className={styles.secTitle}>Journey</h2>
+          <h2 className={styles.secTitle}>Experience Ledger</h2>
           <span className={styles.secSub}>
-            2017 → 2026 · Korea → Wolfsburg → Bielefeld → Düsseldorf
+            Korea → Wolfsburg → Bielefeld → Düsseldorf · click any role for full KPIs
           </span>
         </div>
-
-        <CareerStorybook />
 
         <div className={styles.ledger}>
           {experiences.map((exp) => {

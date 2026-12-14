@@ -9,9 +9,9 @@ interface LayoutProps {
 }
 
 const navLinks = [
-  { href: '/#sketches', label: 'Sketches', match: null },
+  { href: '/#story', label: 'Story', match: null },
+  { href: '/#sketches', label: 'Architectures', match: null },
   { href: '/#impact', label: 'Impact', match: null },
-  { href: '/#journey', label: 'Journey', match: '/about' },
   { href: '/projects', label: 'Projects', match: '/projects' },
   { href: '/articles', label: 'Articles', match: '/articles' },
   { href: '/certifications', label: 'Credentials', match: '/certifications' },

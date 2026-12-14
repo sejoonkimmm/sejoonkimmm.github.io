@@ -47,9 +47,10 @@ export default function CareerStorybook() {
   const [countdownSec, setCountdownSec] = useState<number>(7);
   const [turningSheet, setTurningSheet] = useState<{ key: number; wasNight: boolean } | null>(null);
   const [calOutgoing, setCalOutgoing] = useState<{ key: number; year: string; sub: string } | null>(null);
+  const [isInView, setIsInView] = useState(true);
 
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const sceneRootRef = useRef<SVGGElement | null>(null);
-  const penGroupRef = useRef<SVGGElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const turnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const calTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -89,27 +90,41 @@ export default function CareerStorybook() {
     };
   }, []);
 
-  // 3-frame hand-drawn line boil at ~5 fps ONLY once the drawing comes alive
+  // Pause timers & stop-motion boil whenever CareerStorybook scrolls out of view
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // 3-frame hand-drawn line boil at ~5 fps ONLY once the drawing comes alive & in view
   useEffect(() => {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || phase !== 'alive') return;
+    if (reduced || phase !== 'alive' || !isInView) return;
 
     const timer = setInterval(() => {
       setBoilFrame((prev) => (prev + 1) % 3);
     }, 200);
     return () => clearInterval(timer);
-  }, [phase]);
+  }, [phase, isInView]);
 
   // ==========================================================================
   // PHASE 1 -> PHASE 2 CHOREOGRAPHY:
-  // Pen draws every SVG geometry stroke sequentially (with nib tracking the
-  // exact tip + slight velocity tilt), then lifts off and wakes up the scene!
+  // Ink strokes sketch themselves cleanly onto the paper in DOM order (no 2D pen),
+  // then wake up into stop-motion animation!
   // ==========================================================================
   useEffect(() => {
     const root = sceneRootRef.current;
-    const penEl = penGroupRef.current;
     if (!root) return;
 
     const reduced =
@@ -130,9 +145,6 @@ export default function CareerStorybook() {
         el.style.removeProperty('fill-opacity');
         el.style.removeProperty('opacity');
         el.style.removeProperty('transition');
-      }
-      if (penEl) {
-        penEl.style.opacity = '0';
       }
     };
 
@@ -191,13 +203,8 @@ export default function CareerStorybook() {
 
     let idx = 0;
     let strokeElapsed = 0;
-    let prevPt = { x: 140, y: 180 };
     let rafId = 0;
     let lastNow = performance.now();
-
-    if (penEl) {
-      penEl.style.opacity = '1';
-    }
 
     const flushReveals = () => {
       while (idx < queue.length && queue[idx].type === 'reveal') {
@@ -250,28 +257,6 @@ export default function CareerStorybook() {
         }
       }
 
-      if (idx < queue.length && queue[idx].type === 'stroke' && penEl) {
-        const current = queue[idx] as Extract<DrawItem, { type: 'stroke' }>;
-        try {
-          const localPt = current.el.getPointAtLength(Math.min(current.len, strokeElapsed));
-          const ctm = current.el.getCTM();
-          const rootCtm = root.getCTM();
-          let sx = localPt.x;
-          let sy = localPt.y;
-          if (ctm && rootCtm) {
-            const rel = rootCtm.inverse().multiply(ctm);
-            sx = rel.a * localPt.x + rel.c * localPt.y + rel.e;
-            sy = rel.b * localPt.x + rel.d * localPt.y + rel.f;
-          }
-          const vx = sx - prevPt.x;
-          const tilt = Math.max(-14, Math.min(14, vx * 0.9));
-          prevPt = { x: sx, y: sy };
-          penEl.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${tilt.toFixed(1)})`);
-        } catch {
-          // Keep last pen position if element transform is unavailable
-        }
-      }
-
       if (idx >= queue.length) {
         finishDrawing();
         return;
@@ -285,14 +270,10 @@ export default function CareerStorybook() {
 
     const beginDrawing = () => {
       lastNow = performance.now();
-      if (penEl) {
-        penEl.style.opacity = '1';
-      }
       rafId = requestAnimationFrame(tick);
     };
 
     if (startDrawDelayMs > 0) {
-      if (penEl) penEl.style.opacity = '0';
       startTimer = setTimeout(beginDrawing, startDrawDelayMs);
     } else {
       beginDrawing();
@@ -316,7 +297,7 @@ export default function CareerStorybook() {
   }, [chapterIdx, isNight, flipNonce, replayNonce, getPhaseTotalSeconds]);
 
   useEffect(() => {
-    if (!isPlaying || phase !== 'alive') return;
+    if (!isPlaying || phase !== 'alive' || !isInView) return;
 
     const timer = setTimeout(() => {
       const seq = STORY_CHAPTERS[chapterIdx].yearsSequence;
@@ -380,6 +361,7 @@ export default function CareerStorybook() {
     chapter.calendarLocation,
     triggerCalLeaf,
     triggerPageTurn,
+    isInView,
   ]);
 
   const goToChapter = useCallback(
@@ -427,7 +409,7 @@ export default function CareerStorybook() {
   const activePoint = TRAIL_POINTS[chapterIdx];
 
   return (
-    <div className={styles.shell}>
+    <div ref={shellRef} className={styles.shell}>
       <div className={styles.bookFrame}>
         {/* Clean glue-bound tear-off drafting pad header bar */}
         <div className={styles.padBinding} aria-hidden="true" />
@@ -562,20 +544,6 @@ export default function CareerStorybook() {
               {chapter.id === 'seame' && <SeameGermanyScene boilFilterId={boilFilterId} />}
               {chapter.id === 'cloudcops' && <CloudCopsScene boilFilterId={boilFilterId} />}
               {chapter.id === 'dkv' && <DkvAstonScene boilFilterId={boilFilterId} />}
-            </g>
-
-            {/* Hand-drawn sketching pen nib overlay that tracks each ink stroke live */}
-            <g ref={penGroupRef} className={styles.penLayer} style={{ opacity: 0 }}>
-              {/* Subtle soft paper shadow beneath the nib */}
-              <ellipse cx="14" cy="4" rx="10" ry="2.8" fill="rgba(20, 24, 36, 0.14)" />
-              {/* Angled technical drafting pen silhouette with tip locked to (0,0) */}
-              <g transform="rotate(-38)">
-                <path d="M 0 0 L 11 -4.5 L 11 4.5 Z" fill="#141824" />
-                <path d="M 11 -4.5 L 26 -6.5 L 26 6.5 L 11 4.5 Z" fill="#ffffff" stroke="#141824" strokeWidth="1.8" />
-                <path d="M 26 -6.5 L 104 -7.5 L 104 7.5 L 26 6.5 Z" fill="#141824" stroke="#141824" strokeWidth="1.5" />
-                <path d="M 38 -6.5 L 44 -6.5 L 44 6.5 L 38 6.5 Z" fill="#ffffff" />
-                <path d="M 104 -7.5 L 112 -5.5 L 112 5.5 L 104 7.5 Z" fill="#6b4de6" />
-              </g>
             </g>
           </svg>
         </div>
