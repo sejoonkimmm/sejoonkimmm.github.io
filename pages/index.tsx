@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
 import type { DiagramKey } from '@/components/sketchbook/diagrams';
+import { AstonBadge, CredentialBadge, ExperienceBadge } from '@/components/sketchbook/HandDrawnBadges';
 import CareerStorybook from '@/components/journey/CareerStorybook';
 import { getExperiences } from '@/data/experiences';
 import { getAllArticles } from '@/lib/articles';
@@ -208,11 +209,14 @@ export default function HomePage({
                   {exp.period}
                   <span className={styles.lLoc}>{exp.location}</span>
                 </div>
-                <div>
-                  <Link href={`/experiences/${exp.id}`} className={styles.lOrg}>
-                    {exp.organization}
-                  </Link>
-                  <div className={styles.lRole}>{exp.role}</div>
+                <div className={styles.lOrgWrap}>
+                  <ExperienceBadge id={exp.id} className={styles.expBadge} />
+                  <div>
+                    <Link href={`/experiences/${exp.id}`} className={styles.lOrg}>
+                      {exp.organization}
+                    </Link>
+                    <div className={styles.lRole}>{exp.role}</div>
+                  </div>
                 </div>
                 <div className={styles.lShip}>{exp.description}</div>
                 <div className={styles.rowActions}>
@@ -246,9 +250,12 @@ export default function HomePage({
 
         <div className={styles.credStrip}>
           <div className={`${styles.credBox} ${styles.credMsc}`}>
-            <div>
-              <div className={styles.cKicker}>Aston University · Jan 2026 – Jan 2028</div>
-              <div className={styles.cTitle}>M.Sc. Cybersecurity (AI Security)</div>
+            <div className={styles.credHead}>
+              <div>
+                <div className={styles.cKicker}>Aston University · Jan 2026 – Jan 2028</div>
+                <div className={styles.cTitle}>M.Sc. Cybersecurity (AI Security)</div>
+              </div>
+              <AstonBadge className={styles.credBadge} />
             </div>
             <div className={`${styles.cFoot} ${styles.toneLavender}`}>
               Birmingham · thesis brewing
@@ -264,17 +271,23 @@ export default function HomePage({
                 rel="noopener noreferrer"
                 className={styles.credBox}
               >
-                <div>
-                  <div className={styles.cKicker}>{cert.credentialId || cert.provider}</div>
-                  <div className={styles.cTitle}>{cert.name}</div>
+                <div className={styles.credHead}>
+                  <div>
+                    <div className={styles.cKicker}>{cert.credentialId || cert.provider}</div>
+                    <div className={styles.cTitle}>{cert.name}</div>
+                  </div>
+                  <CredentialBadge id={cert.id} className={styles.credBadge} />
                 </div>
                 <div className={styles.cFoot}>{getVerifyLabel(cert)}</div>
               </a>
             ) : (
               <Link key={cert.id} href={`/certifications/${cert.id}`} className={styles.credBox}>
-                <div>
-                  <div className={styles.cKicker}>{cert.provider}</div>
-                  <div className={styles.cTitle}>{cert.name}</div>
+                <div className={styles.credHead}>
+                  <div>
+                    <div className={styles.cKicker}>{cert.provider}</div>
+                    <div className={styles.cTitle}>{cert.name}</div>
+                  </div>
+                  <CredentialBadge id={cert.id} className={styles.credBadge} />
                 </div>
                 <div className={styles.cFoot}>Notes →</div>
               </Link>

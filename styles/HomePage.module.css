@@ -184,7 +184,7 @@
 
 .ledgerRow {
   display: grid;
-  grid-template-columns: 168px 235px minmax(0, 1fr) auto;
+  grid-template-columns: 158px 268px minmax(0, 1fr) auto;
   align-items: center;
   gap: 18px;
   padding: 16px 8px;
@@ -194,6 +194,24 @@
 
 .ledgerRow:hover {
   background: #fafbfe;
+}
+
+.lOrgWrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.expBadge {
+  width: 38px;
+  height: 34px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.ledgerRow:hover .expBadge {
+  transform: rotate(-4deg) scale(1.07);
 }
 
 .lTime {
@@ -307,6 +325,24 @@
 .credMsc {
   border-color: var(--text-primary);
   box-shadow: 3px 3px 0 var(--accent-lavender-hl);
+}
+
+.credHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.credBadge {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.credBox:hover .credBadge {
+  transform: rotate(4deg) scale(1.08);
 }
 
 .cKicker {
