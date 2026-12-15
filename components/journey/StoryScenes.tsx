@@ -75,9 +75,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
   {
     id: 'dkv',
     chapterNo: '06',
-    shortLabel: '2026+',
+    shortLabel: '2026-28',
     yearLabel: '2026',
-    yearsSequence: ['2026'],
+    yearsSequence: ['2026', '2027', '2028'],
     calendarLocation: 'Düsseldorf',
     location: 'Düsseldorf · Birmingham',
     title: 'DKV Mobility (Toll Team) & Aston Univ. M.Sc.',

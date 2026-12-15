@@ -129,7 +129,7 @@ export default function HomePage({
           </span>
         </div>
         <span className={styles.heroCaption}>
-          2017 → 2026 · Korea to Germany career sketchbook
+          2017 → 2028 · Korea to Germany career sketchbook
         </span>
       </section>
 
