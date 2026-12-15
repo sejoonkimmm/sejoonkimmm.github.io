@@ -283,8 +283,8 @@
    ============================================================ */
 .credStrip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .credBox {
@@ -445,9 +445,19 @@
   }
 }
 
+@media (max-width: 900px) {
+  .credStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   .page {
     padding: 14px 14px 48px;
+  }
+
+  .credStrip {
+    grid-template-columns: 1fr;
   }
 
   .articleRow {

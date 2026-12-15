@@ -439,12 +439,51 @@ export default function SketchbookStage({ activeKey, onSelectKey }: SketchbookSt
     return () => io.disconnect();
   }, [scheduleAutoFlip, setScratch]);
 
-  // Rebuild diagram once visible or whenever activeKey changes
+  // Render a faint 2H pencil under-drawing before viewport entry so the canvas never feels blank
+  const renderGhostBlueprint = useCallback((key: DiagramKey) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const spec = SKETCH_BY_KEY[key];
+    svg.innerHTML = '';
+    const gGhost = document.createElementNS(SVG_NS, 'g');
+    gGhost.setAttribute('opacity', '0.18');
+    svg.appendChild(gGhost);
+
+    for (const step of spec.steps) {
+      if (step.type === 'path' && !step.highlighter) {
+        const p = document.createElementNS(SVG_NS, 'path');
+        p.setAttribute('d', step.d);
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', '#525a6e');
+        p.setAttribute('stroke-width', String(step.strokeWidth || 1.6));
+        p.setAttribute('stroke-linecap', 'round');
+        p.setAttribute('stroke-linejoin', 'round');
+        if (step.dashed) p.setAttribute('stroke-dasharray', step.dashed);
+        gGhost.appendChild(p);
+      } else if (step.type === 'text') {
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', String(step.x));
+        t.setAttribute('y', String(step.y));
+        t.setAttribute('text-anchor', step.anchor || 'middle');
+        t.setAttribute('font-family', "var(--font-hand), 'Architects Daughter', cursive");
+        t.setAttribute('font-size', String(step.size || 14));
+        t.setAttribute('font-weight', String(step.weight || 600));
+        t.setAttribute('fill', '#525a6e');
+        t.textContent = step.text;
+        gGhost.appendChild(t);
+      }
+    }
+  }, []);
+
+  // Rebuild diagram once visible (or show faint pencil blueprint beforehand)
   useEffect(() => {
-    if (!hasEnteredView) return;
+    if (!hasEnteredView) {
+      renderGhostBlueprint(activeKey);
+      return;
+    }
     clearDoodle();
     buildDiagram(activeKey);
-  }, [activeKey, hasEnteredView, buildDiagram, clearDoodle]);
+  }, [activeKey, hasEnteredView, buildDiagram, clearDoodle, renderGhostBlueprint]);
 
   const toggleSound = () => {
     const next = !soundOn;
